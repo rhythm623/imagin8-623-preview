@@ -16,3 +16,13 @@ let merged=eng.mergeVault([item],[item,second]);assert.equal(merged.added,1);ass
 assert.equal(eng.selectVault(merged.items,{favorites:true}).length,1);assert.equal(eng.selectVault(merged.items,{query:'SECOND'})[0].title,'Beta');assert.equal(eng.selectVault(merged.items,{sort:'Oldest'})[0].title,'Beta');
 const ctx=vm.createContext({window:{},console});vm.runInContext(fs.readFileSync(__dirname+'/music-library.js','utf8'),ctx);const library=ctx.window.IMAGIN8MusicLibrary,stats=library.getStats();assert.equal(stats.total,127);assert.equal(stats.appleVerified,4);
 console.log('PASS: concept relevance and non-repeat preference; all 150 formation combinations; Vault validation, merge/deduplication, search, filtering, sorting; 127-track library and four direct links.');
+const old=eng.formationData({n:3,shape:'Circle'});assert.deepEqual(old.labels,['1','2','3']);assert.equal(old.frames.length,1);
+const named=eng.formationData({n:3,shape:'Circle',labels:['Alvin','14','Lorie']});assert.deepEqual(named.labels,['Alvin','14','Lorie']);
+const start=[{t:0,points:[[10,20],[90,80],[50,50]]}];
+const cues=eng.setFrame(start,10,[[90,80],[10,20],[50,20]]);assert.deepEqual(eng.interpolateFrames(cues,5),[[50,50],[50,50],[50,35]]);
+assert.deepEqual(eng.interpolateFrames(cues,20),cues[1].points);
+assert.equal(eng.setFrame(cues,10,[[80,70],[20,30],[40,30]]).length,2);
+assert.throws(()=>eng.formationData({n:3,shape:'Circle',labels:['A']}));
+assert.throws(()=>eng.formationData({n:3,shape:'Circle',frames:[{t:0,points:[[0,0]]}]}));
+assert.ok(eng.validItem({...item,type:'Formation Generator',body:JSON.stringify({...named,frames:cues,audio:{id:'test',name:'music.wav'}})}));
+console.log('PASS: named/numbered dancers, legacy saved formation migration, timed cue interpolation, cue replacement and validation.');

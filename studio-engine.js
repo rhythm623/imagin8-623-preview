@@ -21,9 +21,31 @@ function formationPoints(n,shape){
  let spacing=Math.min(84/Math.max(1,cols-1),23),offset=shape==='Staggered rows'&&r%2&&inRow<cols?spacing/3:0;
  return [50+(c-(inRow-1)/2)*spacing+offset,rows===1?50:12+76*r/(rows-1)]})
 }
+function dancerLabels(n,labels=[]){return Array.from({length:n},(_,i)=>typeof labels[i]==='string'&&labels[i].trim()?labels[i].trim().slice(0,40):String(i+1))}
+function formationData(data){
+ const {n,shape}=data,initial=formationPoints(n,shape);
+ if(data.labels!==undefined&&(!Array.isArray(data.labels)||data.labels.length!==n||data.labels.some(v=>typeof v!=='string'||v.length>40)))throw new Error('Invalid dancer labels');
+ const labels=dancerLabels(n,data.labels),frames=data.frames===undefined?[{t:0,points:initial}]:data.frames;
+ if(!Array.isArray(frames)||!frames.length||frames.length>100||frames[0]?.t!==0||frames.some((f,i)=>!f||!Number.isFinite(f.t)||f.t<0||f.t>86400||(i>0&&f.t<=frames[i-1].t)||!Array.isArray(f.points)||f.points.length!==n||f.points.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!Number.isFinite(v)||v<0||v>100))))throw new Error('Invalid formation timeline');
+ if(data.audio!==undefined&&(!data.audio||typeof data.audio.id!=='string'||data.audio.id.length>120||typeof data.audio.name!=='string'||data.audio.name.length>255))throw new Error('Invalid music reference');
+ return {n,shape,labels,frames:frames.map(f=>({t:f.t,points:f.points.map(p=>p.slice())})),...(data.audio?{audio:{id:data.audio.id,name:data.audio.name}}:{})};
+}
+function interpolateFrames(frames,t){
+ const first=frames[0],last=frames[frames.length-1];
+ if(t<=first.t)return first.points.map(p=>p.slice());
+ if(t>=last.t)return last.points.map(p=>p.slice());
+ const i=frames.findIndex(f=>f.t>=t),a=frames[i-1],b=frames[i],u=(t-a.t)/(b.t-a.t);
+ return a.points.map((p,j)=>p.map((v,k)=>v+(b.points[j][k]-v)*u));
+}
+function setFrame(frames,t,points){
+ t=Math.round(Math.max(0,t)*100)/100;
+ const next=frames.filter(f=>f.t!==t).concat({t,points:points.map(p=>p.map(v=>Math.round(Math.max(0,Math.min(100,v))*100)/100))}).sort((a,b)=>a.t-b.t);
+ if(next.length>100)throw new Error('Maximum 100 formation cues. Delete a cue before adding another.');
+ return next;
+}
 function validItem(i){
  if(!i||typeof i!=='object'||typeof i.id!=='string'||!i.id||i.id.length>120||!types.includes(i.type)||typeof i.title!=='string'||!i.title.trim()||i.title.length>500||typeof i.body!=='string'||i.body.length>50000)return false;
- if(i.type==='Formation Generator'){try{const f=JSON.parse(i.body);formationPoints(f.n,f.shape)}catch{return false}}
+ if(i.type==='Formation Generator'){try{const f=JSON.parse(i.body);formationData(f)}catch{return false}}
  return true;
 }
 function cleanItem(i){return {id:i.id,type:i.type,title:i.title.trim(),body:i.body,date:Number.isFinite(Date.parse(i.date))?i.date:new Date(0).toISOString(),favorite:i.favorite===true}}
@@ -31,5 +53,5 @@ function parseVault(raw){let items=JSON.parse(raw);if(!Array.isArray(items)||ite
 function signature(i){return [i.type,i.title,i.body].join('\u0000')}
 function mergeVault(existing,incoming){const result=existing.map(cleanItem),ids=new Set(result.map(i=>i.id)),keys=new Set(result.map(signature));let added=0;for(const item of incoming){if(keys.has(signature(item)))continue;const copy=cleanItem(item);if(ids.has(copy.id)){let n=1;const root=copy.id.slice(0,100);while(ids.has(root+'-import-'+n))n++;copy.id=root+'-import-'+n}ids.add(copy.id);keys.add(signature(copy));result.push(copy);added++}return {items:result,added}}
 function selectVault(items,{type='All',query='',sort='Newest',favorites=false}={}){const q=query.trim().toLowerCase();let out=items.filter(i=>(type==='All'||i.type===type)&&(!favorites||i.favorite)&&(!q||(i.title+' '+i.body+' '+i.type).toLowerCase().includes(q)));return out.sort(sort==='Alphabetical'?(a,b)=>a.title.localeCompare(b.title):sort==='Oldest'?(a,b)=>Date.parse(a.date)-Date.parse(b.date):(a,b)=>Date.parse(b.date)-Date.parse(a.date))}
-return {types,shapes,chooseConcepts,formationPoints,validItem,parseVault,mergeVault,selectVault}
+return {types,shapes,chooseConcepts,formationPoints,dancerLabels,formationData,interpolateFrames,setFrame,validItem,parseVault,mergeVault,selectVault}
 });
