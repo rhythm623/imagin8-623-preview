@@ -144,7 +144,7 @@ border-top:1px solid #8b6633;
 .category{margin-top:20px}
 summary{cursor:pointer;color:#e4bb50}
 </style>
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=032">
 </head>
 <body>
 
@@ -340,6 +340,12 @@ summary{cursor:pointer;color:#e4bb50}
 <option>Building</option>
 </select>
 
+<label for="musicEra">Music Era</label>
+<select id="musicEra">
+<option>Any era</option>
+<option>1920s and earlier</option>
+<option>1930s</option><option>1940s</option><option>1950s</option><option>1960s</option><option>1970s</option><option>1980s</option><option>1990s</option><option>2000s</option><option>2010s</option><option>2020s</option><option>Classical / historical</option><option>Unclassified</option>
+</select>
 <label for="musicVocals">Music Preference</label>
 <select id="musicVocals">
 <option>Any</option>
@@ -364,7 +370,7 @@ v0.2.0 — Musical Inspiration Edition
 </footer>
 
 
-<script src="./music-library.js"></script>
+<script src="./music-library.js?v=032"></script>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -495,7 +501,8 @@ age:val('musicAge'),
 size:val('musicSize'),
 mood:val('musicMood'),
 tempo:val('musicTempo'),
-vocals:val('musicVocals')
+vocals:val('musicVocals'),
+era:val('musicEra')
 };
 }
 
@@ -788,6 +795,7 @@ return song.genres.includes(genre);
 // receive instrumental selections only.
 
 function eligibleSong(song,filters){
+if(filters.era && filters.era!=='Any era' && (song.era||'Unclassified')!==filters.era)return false;
 
 if(!matchesGenre(song,filters.genre)){
 return false;
@@ -1057,12 +1065,12 @@ box.appendChild(element(
 ));
 
 box.appendChild(element(
-'p','Smart Genre Matching: '+filters.genre
+'p','Smart Genre Matching: '+filters.genre+(filters.era&&filters.era!=='Any era'?' • '+filters.era:'')
 ));
 
 box.appendChild(element(
 'div',
-'Genre compatibility is required. Mini and Junior recommendations are instrumental only in this edition. All recordings, including instrumentals, require teacher review. Music links require internet access.',
+'Genre compatibility is required. Mini and Junior recommendations are instrumental only in this edition. All recordings, including instrumentals, require teacher review. Music links require internet access. Era labels are approximate editorial classifications, not verified recording dates.',
 'notice'
 ));
 
@@ -1186,7 +1194,7 @@ if(!eligible.length){
 
 box.appendChild(element(
 'div',
-'No matching songs found. Try a different genre, age group or music preference.',
+'No matching songs found. Try a different era, genre, age group or music preference.',
 'notice'
 ));
 
@@ -1941,7 +1949,7 @@ navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 </script>
 <script src="studio-engine.js"></script>
-<script src="studio.js"></script>
+<script src="studio.js?v=032"></script>
 </body>
 </html>
 
