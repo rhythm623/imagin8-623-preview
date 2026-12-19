@@ -1,0 +1,1947 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#170609">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="IMAGIN8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>IMAGIN8 623</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(ellipse at top,#470d18,#080808 65%);
+color:#ddd;
+font-family:Arial,sans-serif;
+min-height:100vh;
+}
+header{text-align:center;padding:30px 12px 18px}
+.logo{
+font-size:clamp(34px,9vw,58px);
+font-weight:900;
+letter-spacing:2px;
+background:linear-gradient(#fff,#888,#eee);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+.gold{
+background:linear-gradient(#fff0a0,#b8860b,#ffdb65);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+.rays{color:#e4bb50;font-size:30px}
+.slogan{
+font-size:10px;
+letter-spacing:2px;
+color:#dfbb60;
+line-height:1.8;
+}
+main{max-width:650px;margin:auto;padding:16px}
+.menu{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+button{
+font:inherit;
+cursor:pointer;
+color:#eee;
+border:1px solid #8b2639;
+border-radius:14px;
+padding:15px;
+background:linear-gradient(145deg,#38101b,#141414);
+}
+.tile{min-height:125px;font-weight:bold}
+.tile span{display:block;font-size:30px;margin-bottom:10px}
+.tile small{display:block;color:#aaa;margin-top:8px;font-weight:normal}
+.active{border-color:#d4af37}
+.panel{
+background:#171315;
+border:1px solid #71303d;
+border-radius:16px;
+padding:18px;
+margin-top:15px;
+}
+h2,h3,h4{color:#e4bb50}
+label{display:block;margin-top:16px;margin-bottom:7px;font-size:14px}
+select,input,textarea{
+width:100%;
+padding:13px;
+border:1px solid #75404a;
+border-radius:9px;
+background:#222;
+color:white;
+font-size:16px;
+}
+textarea{min-height:85px}
+.primary{
+background:linear-gradient(#f5d87b,#ac7b18);
+color:#16100a;
+font-weight:bold;
+width:100%;
+margin-top:20px;
+border:0;
+}
+.home{width:100%;margin-bottom:12px}
+.hidden{display:none}
+footer{
+text-align:center;
+padding:25px 10px;
+color:#bda15d;
+font-size:11px;
+line-height:2;
+}
+.result{
+border-left:3px solid #d4af37;
+padding:12px;
+margin-top:15px;
+background:#21191b;
+border-radius:8px;
+line-height:1.6;
+}
+.song{
+background:#141414;
+border:1px solid #53313a;
+border-radius:12px;
+padding:13px;
+margin:10px 0;
+}
+.song strong{color:#f2d479}
+.artist{color:#bbb;font-size:14px}
+.song p{font-size:13px;margin:8px 0}
+.links{display:flex;gap:7px;flex-wrap:wrap}
+.links a{
+text-decoration:none;
+font-size:12px;
+padding:9px;
+border-radius:8px;
+color:#fff;
+background:#333;
+}
+.links .spotify{background:#145c32}
+.links .apple{background:#8e2347}
+.links .youtube{background:#941e27}
+.notice{
+font-size:12px;
+color:#e4c87d;
+line-height:1.6;
+padding:12px;
+background:#302619;
+border-radius:9px;
+}
+.musicBox{
+margin-top:20px;
+padding-top:12px;
+border-top:1px solid #8b6633;
+}
+.more{width:100%;margin-top:12px}
+.category{margin-top:20px}
+summary{cursor:pointer;color:#e4bb50}
+</style>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+
+<header>
+<div class="rays">✦</div>
+<div class="logo">IMAGIN<span class="gold">8</span></div>
+<div class="gold" style="font-size:25px;font-weight:bold">623</div>
+<p class="slogan">LIMITLESS IMAGINATION.<br>ENDLESS POSSIBILITIES.</p>
+</header>
+
+<main>
+<section id="home">
+<div class="menu">
+
+<button class="tile active" onclick="openTheme()">
+<span>💡</span>Theme Generator
+<small>Concepts + automatic music</small>
+</button>
+
+<button class="tile" onclick="soon('Choreography Inspiration')">
+<span>👣</span>Choreography Inspiration
+<small>Coming soon</small>
+</button>
+
+<button class="tile active" onclick="openMusic()">
+<span>🎵</span>Music Finder
+<small>Discover your soundtrack</small>
+</button>
+
+<button class="tile" onclick="soon('Costume Inspiration')">
+<span>👗</span>Costume Inspiration
+<small>Coming soon</small>
+</button>
+
+<button class="tile" onclick="soon('Formation Generator')">
+<span>🔷</span>Formation Generator
+<small>Coming soon</small>
+</button>
+
+<button class="tile" onclick="soon('Creative Vault')">
+<span>🔐</span>Creative Vault
+<small>Coming soon</small>
+</button>
+
+<button class="tile" onclick="soon('Creative Challenge')">
+<span>⚡</span>Creative Challenge
+<small>Coming soon</small>
+</button>
+
+<button class="tile" onclick="soon('Show Builder')">
+<span>🎭</span>Show Builder
+<small>Coming soon</small>
+</button>
+
+</div>
+</section>
+
+<section id="theme" class="hidden">
+<button class="home" onclick="goHome()">⌂ Home Menu</button>
+
+<div class="panel">
+<h2>Theme Generator</h2>
+<p>Where imagination becomes movement.</p>
+
+<label for="mode">Creative Control</label>
+<select id="mode">
+<option>Inspire Me</option>
+<option>Develop My Idea</option>
+<option>Challenge My Creativity</option>
+<option>Surprise Me</option>
+</select>
+
+<label for="genre">Dance Genre</label>
+<select id="genre"></select>
+
+<label for="age">Age Group</label>
+<select id="age"></select>
+
+<label for="size">Routine Size</label>
+<select id="size"></select>
+
+<label for="mood">Mood</label>
+<select id="mood"></select>
+
+<label for="purpose">Performance Purpose</label>
+<select id="purpose">
+<option>Competition</option>
+<option>Recital</option>
+<option>Showcase</option>
+<option>Audition</option>
+<option>Class Combination</option>
+</select>
+
+<label for="direction">Creative Direction</label>
+<textarea id="direction" placeholder="Describe your idea, story or inspiration..."></textarea>
+
+<details style="margin-top:20px">
+<summary>Optional Creative Filters</summary>
+
+<label for="props">Props</label>
+<select id="props">
+<option>No preference</option>
+<option>No props</option>
+<option>Simple props</option>
+<option>Large props</option>
+</select>
+
+<label for="skill">Skill Level</label>
+<select id="skill">
+<option>Beginner</option>
+<option>Intermediate</option>
+<option>Advanced</option>
+</select>
+
+<label for="budget">Budget</label>
+<select id="budget">
+<option>Low</option>
+<option>Moderate</option>
+<option>Flexible</option>
+</select>
+
+<label for="originality">Originality</label>
+<select id="originality">
+<option>Classic</option>
+<option>Fresh interpretation</option>
+<option>Experimental</option>
+</select>
+
+<label for="duration">Duration</label>
+<select id="duration">
+<option>Under 2 minutes</option>
+<option>2-3 minutes</option>
+<option>3-5 minutes</option>
+<option>5+ minutes</option>
+</select>
+
+<label for="restrictions">Restrictions</label>
+<textarea id="restrictions" placeholder="Studio rules, movement limitations, costume requirements..."></textarea>
+</details>
+
+<label for="themeTempo">Music Energy</label>
+<select id="themeTempo">
+<option>Any</option>
+<option>Slow</option>
+<option>Medium</option>
+<option>Fast</option>
+<option>Building</option>
+</select>
+
+<label for="themeVocals">Music Preference</label>
+<select id="themeVocals">
+<option>Any</option>
+<option>Instrumental</option>
+<option>Vocals</option>
+</select>
+
+<button class="primary" onclick="generate()">
+✦ Generate My Concepts + Music
+</button>
+</div>
+
+<div id="results"></div>
+</section>
+
+<section id="music" class="hidden">
+<button class="home" onclick="goHome()">⌂ Home Menu</button>
+
+<div class="panel">
+<h2>🎵 Music Finder</h2>
+<p>Find the soundtrack to your imagination.</p>
+
+<label for="musicTheme">Theme or Story</label>
+<textarea id="musicTheme" placeholder="Freedom, friendship, resilience, mystery..."></textarea>
+
+<label for="musicGenre">Dance Genre</label>
+<select id="musicGenre"></select>
+
+<label for="musicAge">Age Group</label>
+<select id="musicAge"></select>
+
+<label for="musicSize">Routine Size</label>
+<select id="musicSize"></select>
+
+<label for="musicMood">Mood</label>
+<select id="musicMood"></select>
+
+<label for="musicTempo">Music Energy</label>
+<select id="musicTempo">
+<option>Any</option>
+<option>Slow</option>
+<option>Medium</option>
+<option>Fast</option>
+<option>Building</option>
+</select>
+
+<label for="musicVocals">Music Preference</label>
+<select id="musicVocals">
+<option>Any</option>
+<option>Instrumental</option>
+<option>Vocals</option>
+</select>
+
+<button class="primary" onclick="findMusic()">
+✦ Find My Music
+</button>
+</div>
+
+<div id="musicResults"></div>
+</section>
+
+</main>
+
+<footer>
+IMAGIN8 623<br>
+A PROJECT 623 CREATION<br>
+v0.2.0 — Musical Inspiration Edition
+</footer>
+
+
+<script src="./music-library.js"></script>
+
+<script>
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value;
+
+const genres=[
+'Contemporary','Lyrical','Jazz','Hip Hop',
+'Ballet','Tap','Musical Theater','Acro','Open'
+];
+
+const ages=[
+'Mini (5-8)','Junior (9-12)','Teen (13-15)',
+'Senior (16-19)','Adult'
+];
+
+const sizes=[
+'Solo','Duo','Trio','Small Group',
+'Large Group','Line','Production'
+];
+
+const moods=[
+'Emotional','Powerful','Joyful','Dramatic',
+'Mysterious','Inspirational','Playful'
+];
+
+function fill(id,options){
+options.forEach(value=>{
+const option=document.createElement('option');
+option.textContent=value;
+$(id).appendChild(option);
+});
+}
+
+fill('genre',genres);
+fill('musicGenre',genres);
+fill('age',ages);
+fill('musicAge',ages);
+fill('size',sizes);
+fill('musicSize',sizes);
+fill('mood',moods);
+fill('musicMood',moods);
+
+function showPage(id){
+['home','theme','music'].forEach(page=>{
+$(page).classList.toggle('hidden',page!==id);
+});
+window.scrollTo(0,0);
+}
+
+function openTheme(){showPage('theme')}
+function openMusic(){showPage('music')}
+function goHome(){showPage('home')}
+
+function soon(name){
+alert(name+' is coming in a future IMAGIN8 update!');
+}
+
+const ideas=[
+['Breaking the Silence','Finding the courage to express yourself','Atmospheric instrumental building to a strong climax','Contained gestures developing into expansive movement','Silver and charcoal','Begin in stillness and finish with an open reach','courage freedom identity'],
+['Beyond the Horizon','Discovering possibilities beyond familiar boundaries','Cinematic music with an uplifting progression','Traveling pathways and contrasting levels','Gold and deep blue','Begin facing away and finish looking outward','journey discovery hope'],
+['Pieces of Me','Discovering identity through different experiences','Layered instrumental with contrasting sections','Isolations evolving into connected phrases','Crimson and neutral tones','Begin with fragmented shapes and finish in a unified pose','identity reflection memory'],
+['The Invisible Thread','Exploring the connections that bring people together','Gentle strings with rhythmic accents','Reaching motifs and recurring pathways','Soft silver and burgundy','Begin separated and finish with connected shapes','love friendship connection'],
+['Unwritten','Creating your own future instead of following expectations','Modern instrumental with a changing rhythm','Unexpected transitions and directional changes','Black with gold accents','Begin with a closed shape and finish with a confident stance','freedom courage hope'],
+['Rise Again','Finding resilience after a difficult experience','Gradual musical build with strong percussion','Low-level movement progressing toward elevation','Crimson and metallic silver','Begin grounded and finish standing tall','resilience strength courage'],
+['A World of Wonder','Rediscovering curiosity and imagination','Playful instrumental with bright accents','Quick directional changes and expressive gestures','Bright colors with gold accents','Begin with curiosity and finish with an expansive shape','wonder joy discovery'],
+['Echoes','Exploring how memories influence the present','Piano and atmospheric textures','Repeated motifs with variations','Muted silver and blue','Begin with a signature gesture and return to it at the end','memory reflection nostalgia'],
+['Paper Lanterns','Finding joy in small acts of kindness','Warm acoustic textures and gentle rhythmic lift','Small circular gestures evolving into expansive traveling steps','Amber and ivory','Begin with one illuminated shape and finish facing the audience','joy kindness friendship community'],
+['Clockwork City','Discovering individuality inside a precise mechanical world','Syncopated percussion and repeating rhythmic cells','Isolations, angular shapes and shifting canon','Steel gray with electric blue','Start in synchronized stillness and end with independent movement','time city individuality dramatic powerful'],
+['Wildflower','Growing wherever life plants you','Organic textures that gradually build','Floor pathways, unfolding reaches and contrasting levels','Forest green and soft lavender','Begin low and end with a lifted line','growth nature resilience inspirational'],
+['The Unseen Door','Stepping into a mysterious new world','Minimal atmospheric sound and sudden rhythmic accents','Directional changes, suspenseful pauses and spirals','Midnight blue and silver','Start with a closed pathway and end in an unexpected direction','mystery discovery wonder dramatic'],
+['One Beat Apart','Learning to listen and work as a team','Layered percussion with repeated call and response','Contrasting motifs that resolve into a shared phrase','Black and warm copper','Begin with contrasting groups and converge into unison','teamwork friendship connection powerful'],
+['Little Victories','Celebrating progress instead of perfection','Bright melodic rhythms with playful percussion','Repeated small motifs that grow into energetic traveling passages','Gold and coral','Begin with a tiny gesture and finish with celebration','joy playful celebration hope']
+];
+
+// Curated music library.
+// Category labels are editorial, not live popularity rankings.
+// Lyrics and recording versions are not independently verified.
+// Format: title, artist, category, moods, genres,
+// energy, vocal type, theme tags.
+
+
+const songs=[];
+
+const categories=[
+'Popular Picks',
+'Hidden Gems',
+'Unexpected Choices'
+];
+
+
+function shuffle(array){
+const result=[...array];
+for(let i=result.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[result[i],result[j]]=[result[j],result[i]];
+}
+return result;
+}
+
+function element(tag,text,className){
+const el=document.createElement(tag);
+if(text!==undefined)el.textContent=text;
+if(className)el.className=className;
+return el;
+}
+
+function field(parent,name,value){
+const p=element('p');
+p.appendChild(element('strong',name+': '));
+p.appendChild(document.createTextNode(value));
+parent.appendChild(p);
+}
+
+function getFilters(prefix){
+if(prefix==='theme'){
+return {
+genre:val('genre'),
+age:val('age'),
+size:val('size'),
+mood:val('mood'),
+tempo:val('themeTempo'),
+vocals:val('themeVocals')
+};
+}
+return {
+genre:val('musicGenre'),
+age:val('musicAge'),
+size:val('musicSize'),
+mood:val('musicMood'),
+tempo:val('musicTempo'),
+vocals:val('musicVocals')
+};
+}
+
+function themeMatches(song,theme){
+const words=theme.toLowerCase().match(/[a-z]+/g)||[];
+const tags=song.tags.split(' ');
+return tags.filter(tag=>words.includes(tag));
+}
+
+function score(song,theme,filters){
+let points=0;
+
+if(song.moods.includes(filters.mood))points+=5;
+
+if(filters.genre==='Open'||
+song.genres.includes(filters.genre))points+=4;
+
+if(filters.tempo!=='Any'&&
+song.energy===filters.tempo)points+=4;
+
+points+=themeMatches(song,theme).length*4;
+
+if(filters.age.startsWith('Mini')||
+filters.age.startsWith('Junior')){
+if(song.vocals==='Instrumental')points+=4;
+}
+
+if(['Large Group','Line','Production'].includes(filters.size)&&
+['Building','Fast'].includes(song.energy)){
+points+=2;
+}
+
+return points;
+}
+
+function songReason(song,theme,filters){
+const reasons=[];
+const matches=themeMatches(song,theme);
+
+if(matches.length){
+reasons.push('Theme connection: '+matches.join(', ')+'.');
+}
+
+if(song.moods.includes(filters.mood)){
+reasons.push('Matches your '+filters.mood.toLowerCase()+' mood.');
+}
+
+if(song.genres.includes(filters.genre)){
+reasons.push('Suggested for '+filters.genre+' movement.');
+}
+
+if(!reasons.length){
+reasons.push('An alternative creative direction to explore.');
+}
+
+return reasons.join(' ');
+}
+
+function createSongCard(song,theme,filters){
+const card=element('div',undefined,'song');
+
+card.appendChild(element('strong',song.title));
+card.appendChild(element('div',song.artist,'artist'));
+
+card.appendChild(element('p',
+song.vocals+' • '+song.energy+' energy'));
+
+card.appendChild(element('p',
+songReason(song,theme,filters)));
+
+let movement='Explore phrasing and musical accents.';
+
+if(song.energy==='Building'){
+movement='Start with contained movement and expand toward the musical climax.';
+}
+if(song.energy==='Slow'){
+movement='Explore sustained movement, breath and expressive transitions.';
+}
+if(song.energy==='Fast'){
+movement='Explore rhythmic footwork, sharp accents and dynamic transitions.';
+}
+if(song.energy==='Medium'){
+movement='Explore groove, contrasting textures and rhythmic pathways.';
+}
+
+field(card,'Movement idea',movement);
+
+const links=element('div',undefined,'links');
+const query=encodeURIComponent(song.title+' '+song.artist);
+
+const platforms=[
+['Spotify','https://open.spotify.com/search/'+query,'spotify'],
+['Apple Music','https://music.apple.com/us/search?term='+query,'apple'],
+['YouTube','https://www.youtube.com/results?search_query='+query,'youtube']
+];
+
+platforms.forEach(([name,url,style])=>{
+const a=element('a',name,style);
+a.href=url;
+a.target='_blank';
+a.rel='noopener noreferrer';
+links.appendChild(a);
+});
+
+card.appendChild(links);
+return card;
+}
+
+function renderMusic(parent,theme,filters){
+const box=element('div',undefined,'musicBox');
+
+box.appendChild(element('h3','🎵 Your Musical Inspiration'));
+
+box.appendChild(element('p',
+'Curated recommendations for your theme, genre and mood.'));
+
+box.appendChild(element('div',
+'Music suitability is not verified. Review the exact recording, lyrics, meaning and studio rules before using any song. Instrumental music is prioritized for younger dancers. External music links require internet access.',
+'notice'));
+
+const used=new Set();
+
+const groups=categories.map(category=>{
+const section=element('div',undefined,'category');
+
+section.appendChild(element('h4',category));
+
+const list=element('div');
+section.appendChild(list);
+
+const more=element('button','Discover More '+category,'more');
+section.appendChild(more);
+
+box.appendChild(section);
+
+return {category,list,more};
+});
+
+function available(category){
+return shuffle(songs)
+.filter(song=>song.category===category)
+.filter(song=>!used.has(song.id))
+.filter(song=>filters.vocals==='Any'||
+song.vocals===filters.vocals)
+.sort((a,b)=>score(b,theme,filters)-score(a,theme,filters));
+}
+
+function addSongs(group,count){
+const matches=available(group.category).slice(0,count);
+
+matches.forEach(song=>{
+used.add(song.id);
+group.list.appendChild(createSongCard(song,theme,filters));
+});
+
+if(!matches.length&&!group.list.children.length){
+group.list.appendChild(element('p',
+'No songs in this category match your music preference.'));
+}
+
+if(!available(group.category).length){
+group.more.disabled=true;
+group.more.textContent='All available songs shown';
+}
+}
+
+groups.forEach(group=>{
+group.more.onclick=()=>addSongs(group,5);
+addSongs(group,5);
+});
+
+const allMore=element('button','✦ Discover More Songs','primary');
+
+allMore.onclick=()=>{
+groups.forEach(group=>addSongs(group,5));
+
+if(groups.every(group=>!available(group.category).length)){
+allMore.disabled=true;
+allMore.textContent='All available songs shown';
+}
+};
+
+if(groups.every(group=>!available(group.category).length)){
+allMore.disabled=true;
+allMore.textContent='All available songs shown';
+}
+
+box.appendChild(allMore);
+
+box.appendChild(element('p',
+'Library: '+songs.length+' curated tracks. Category labels are editorial selections. Strict vocal preferences may return fewer than 15 songs.'));
+
+parent.appendChild(box);
+}
+
+function generate(){
+const chosen=window.IMAGIN8Studio ? window.IMAGIN8Studio.chooseConcepts(ideas,val('direction'),val('mood'),val('mode'),window.imagin8SeenThemes || new Set()) : shuffle(ideas);
+if(window.IMAGIN8Studio){window.imagin8SeenThemes=window.imagin8SeenThemes||new Set();chosen.forEach(idea=>window.imagin8SeenThemes.add(idea[0]));if(window.imagin8SeenThemes.size>=ideas.length)window.imagin8SeenThemes.clear();}
+const results=$('results');
+const filters=getFilters('theme');
+
+results.replaceChildren();
+
+results.appendChild(element('h2','Your Creative Concepts'));
+
+results.appendChild(element('p',
+'Template-based inspiration. Adapt each concept to your dancers and requirements.'));
+
+chosen.slice(0,3).forEach((idea,i)=>{
+const card=element('article',undefined,'result');
+
+card.appendChild(element('h3',(i+1)+'. '+idea[0]));
+
+const fields=[
+['Story',idea[1]],
+['Genre',val('genre')],
+['Mood',val('mood')],
+['Music Direction',idea[2]],
+['Movement Inspiration',idea[3]],
+['Costume Palette',idea[4]],
+['Opening and Ending',idea[5]],
+['Staging',val('size')==='Solo'?'Explore contrasting stage zones':'Explore unison, canon and contrasting formations'],
+['Routine',val('age')+' • '+val('size')+' • '+val('purpose')],
+['Creative Mode',val('mode')],
+['Production Notes',val('skill')+' • '+val('budget')+' budget • '+val('duration')+' • '+val('props')+' • '+val('originality')],
+['Your Direction',val('direction')||'Open interpretation'],
+['Restrictions',val('restrictions')||'None specified']
+];
+
+fields.forEach(([name,value])=>field(card,name,value));
+
+const musicDetails=element('details');
+musicDetails.style.marginTop='18px';
+
+const summary=element('summary',
+'🎵 View Automatic Song Recommendations');
+
+musicDetails.appendChild(summary);
+
+renderMusic(
+musicDetails,
+idea[0]+' '+idea[1]+' '+idea[6]+' '+val('direction'),
+filters
+);
+
+if(i===0)musicDetails.open=true;
+
+card.appendChild(musicDetails);
+results.appendChild(card);
+});
+
+results.scrollIntoView({behavior:'smooth'});
+}
+
+function findMusic(){
+const results=$('musicResults');
+results.replaceChildren();
+
+const theme=val('musicTheme').trim()||'Open interpretation';
+
+const card=element('article',undefined,'result');
+
+card.appendChild(element('h2','Your Soundtrack'));
+field(card,'Theme',theme);
+field(card,'Genre',val('musicGenre'));
+field(card,'Mood',val('musicMood'));
+
+renderMusic(card,theme,getFilters('music'));
+
+results.appendChild(card);
+results.scrollIntoView({behavior:'smooth'});
+}
+
+// ==========================================
+// IMAGIN8 623 v0.2.1
+// SMART MUSIC & NAVIGATION EDITION
+// ==========================================
+
+// Music records are now managed in music-library.js
+
+// STRICT GENRE MATCHING
+
+function matchesGenre(song,genre){
+if(genre==='Open')return true;
+return song.genres.includes(genre);
+}
+
+// YOUNGER DANCER PROTECTION
+// Vocals remain unverified. Younger dancers
+// receive instrumental selections only.
+
+function eligibleSong(song,filters){
+
+if(!matchesGenre(song,filters.genre)){
+return false;
+}
+
+if(filters.vocals!=='Any' &&
+song.vocals!==filters.vocals){
+return false;
+}
+
+const young=filters.age.startsWith('Mini') ||
+filters.age.startsWith('Junior');
+
+if(young && song.vocals!=='Instrumental'){
+return false;
+}
+
+return true;
+}
+
+// NAVIGATION STYLING
+
+const upgradeStyle=document.createElement('style');
+
+upgradeStyle.textContent=`
+html{
+scroll-behavior:smooth;
+}
+body{
+padding-bottom:80px;
+}
+.bottomNav{
+display:grid;
+gap:10px;
+margin-top:24px;
+}
+.bottomNav button{
+width:100%;
+border-color:#d4af37;
+}
+.floatingNav{
+position:fixed;
+bottom:calc(15px + env(safe-area-inset-bottom));
+right:12px;
+display:flex;
+gap:8px;
+z-index:1000;
+}
+.floatingNav button{
+padding:10px 13px;
+border:1px solid #d4af37;
+background:#211719;
+color:#f5d87b;
+font-size:12px;
+font-weight:bold;
+box-shadow:0 4px 15px #0008;
+}
+.floatingNav.hidden{
+display:none;
+}
+button:disabled{
+opacity:.55;
+cursor:default;
+}
+`;
+
+document.head.appendChild(upgradeStyle);
+
+function backToTop(){
+window.scrollTo({
+top:0,
+behavior:'smooth'
+});
+}
+
+function addBottomNavigation(id){
+
+const nav=element('div',undefined,'bottomNav');
+
+const top=element('button','↑ Back to Top');
+top.onclick=backToTop;
+
+const home=element('button','⌂ Home Menu');
+home.onclick=goHome;
+
+nav.append(top,home);
+$(id).appendChild(nav);
+}
+
+addBottomNavigation('theme');
+addBottomNavigation('music');
+
+const floating=element(
+'div',undefined,'floatingNav hidden'
+);
+
+const floatingTop=element('button','↑ Top');
+floatingTop.setAttribute('aria-label','Back to Top');
+floatingTop.onclick=backToTop;
+
+const floatingHome=element('button','⌂ Home');
+floatingHome.onclick=goHome;
+
+floating.append(floatingTop,floatingHome);
+document.body.appendChild(floating);
+
+function updateFloatingNavigation(){
+const onHome=!$('home').classList.contains('hidden');
+
+floating.classList.toggle(
+'hidden',
+onHome || window.scrollY<250
+);
+}
+
+window.addEventListener(
+'scroll',
+updateFloatingNavigation,
+{passive:true}
+);
+
+showPage=function(id){
+
+['home','theme','music'].forEach(page=>{
+$(page).classList.toggle('hidden',page!==id);
+});
+
+window.scrollTo({
+top:0,
+behavior:'instant'
+});
+
+updateFloatingNavigation();
+};
+
+// APPLE MUSIC TRACK LOOKUP
+
+const appleCache=new Map();
+
+function normalizeTrack(value){
+return value.toLowerCase()
+.normalize('NFD')
+.replace(/[\u0300-\u036f]/g,'')
+.replace(/[^a-z0-9]/g,'');
+}
+
+async function openAppleTrack(song){
+
+const key=song.title+' '+song.artist;
+const query=encodeURIComponent(key);
+
+const fallback=
+'https://music.apple.com/us/search?term='+query;
+
+const tab=window.open('about:blank','_blank');
+
+if(!tab){
+window.location.href=fallback;
+return;
+}
+
+try{
+tab.opener=null;
+tab.document.body.textContent=
+'Finding your Apple Music track...';
+
+if(appleCache.has(key)){
+tab.location.href=appleCache.get(key);
+return;
+}
+
+const controller=new AbortController();
+
+const timer=setTimeout(()=>{
+controller.abort();
+},5000);
+
+let response;
+
+try{
+response=await fetch(
+'https://itunes.apple.com/search?term='+query+
+'&country=US&entity=song&limit=25',
+{signal:controller.signal}
+);
+}finally{
+clearTimeout(timer);
+}
+
+if(!response.ok){
+throw new Error('Search unavailable');
+}
+
+const data=await response.json();
+
+const exact=(data.results||[]).find(track=>
+normalizeTrack(track.trackName||'')===
+normalizeTrack(song.title) &&
+normalizeTrack(track.artistName||'')===
+normalizeTrack(song.artist) &&
+track.trackViewUrl
+);
+
+const url=exact?exact.trackViewUrl:fallback;
+
+if(exact){
+appleCache.set(key,url);
+}
+
+tab.location.href=url;
+
+}catch(error){
+tab.location.href=fallback;
+}
+}
+
+// UPGRADED SONG CARDS
+
+const originalSongCard=createSongCard;
+
+createSongCard=function(song,theme,filters){
+
+const card=originalSongCard(song,theme,filters);
+
+const classification=element(
+'p','Dance compatibility: '+song.genres
+);
+
+card.insertBefore(
+classification,
+card.querySelector('.links')
+);
+
+if(song.vocals==='Vocals'){
+card.insertBefore(
+element('p',
+'Lyrics and recording version require review.',
+'notice'),
+card.querySelector('.links')
+);
+}
+
+const apple=card.querySelector('.apple');
+
+apple.addEventListener('click',event=>{
+event.preventDefault();
+
+if(!navigator.onLine){
+alert('Apple Music requires internet access.');
+return;
+}
+
+openAppleTrack(song);
+});
+
+return card;
+};
+
+// UPGRADED MUSIC RECOMMENDATION ENGINE
+
+renderMusic=function(parent,theme,filters){
+
+const box=element('div',undefined,'musicBox');
+
+box.appendChild(element(
+'h3','🎵 Your Musical Inspiration'
+));
+
+box.appendChild(element(
+'p','Smart Genre Matching: '+filters.genre
+));
+
+box.appendChild(element(
+'div',
+'Genre compatibility is required. Mini and Junior recommendations are instrumental only in this edition. All recordings, including instrumentals, require teacher review. Music links require internet access.',
+'notice'
+));
+
+const used=new Set();
+
+const eligible=songs.filter(song=>
+eligibleSong(song,filters)
+);
+
+const groups=categories.map(category=>{
+
+const section=element(
+'div',undefined,'category'
+);
+
+section.appendChild(element('h4',category));
+
+const list=element('div');
+section.appendChild(list);
+
+const more=element(
+'button','Discover More '+category,'more'
+);
+
+section.appendChild(more);
+box.appendChild(section);
+
+return {category,list,more};
+
+});
+
+function available(category){
+
+return shuffle(eligible)
+.filter(song=>song.category===category)
+.filter(song=>!used.has(song.id))
+.sort((a,b)=>
+score(b,theme,filters)-score(a,theme,filters)
+);
+
+}
+
+const allMore=element(
+'button','✦ Discover More Songs','primary'
+);
+
+function refreshButtons(){
+
+groups.forEach(group=>{
+
+if(!available(group.category).length){
+
+group.more.disabled=true;
+group.more.textContent='All matching songs shown';
+
+}
+
+});
+
+if(groups.every(group=>
+!available(group.category).length
+)){
+
+allMore.disabled=true;
+allMore.textContent='All matching songs shown';
+
+}
+
+}
+
+function addSongs(group,count){
+
+const matches=available(group.category)
+.slice(0,count);
+
+matches.forEach(song=>{
+
+used.add(song.id);
+
+group.list.appendChild(
+createSongCard(song,theme,filters)
+);
+
+});
+
+if(!matches.length &&
+!group.list.children.length){
+
+group.list.appendChild(element(
+'p',
+'No songs in this category match your current filters.'
+));
+
+}
+
+refreshButtons();
+
+}
+
+groups.forEach(group=>{
+
+group.more.onclick=()=>{
+addSongs(group,5);
+};
+
+addSongs(group,5);
+
+});
+
+allMore.onclick=()=>{
+
+groups.forEach(group=>{
+addSongs(group,5);
+});
+
+};
+
+box.appendChild(allMore);
+
+if(!eligible.length){
+
+box.appendChild(element(
+'div',
+'No matching songs found. Try a different genre, age group or music preference.',
+'notice'
+));
+
+}
+
+box.appendChild(element(
+'p',
+eligible.length+
+' tracks match your genre, age and vocal preferences. Library: '+
+songs.length+
+' curated tracks. Category labels are editorial selections.'
+));
+
+parent.appendChild(box);
+
+};
+
+// UPDATE VERSION
+
+document.querySelector('footer').innerHTML=
+'IMAGIN8 623<br>'+
+'A PROJECT 623 CREATION<br>'+
+'v0.2.1 — Smart Music & Navigation Edition';
+
+// END OF v0.2.1 UPGRADE
+
+ 
+// ==========================================
+// IMAGIN8 623 v0.2.2
+// SMART MUSIC LINK EDITION
+// ==========================================
+
+// BRANDED NOTIFICATION STYLING
+
+const linkUpgradeStyle = document.createElement('style');
+
+linkUpgradeStyle.textContent = `
+.i8Overlay{
+position:fixed;
+inset:0;
+background:#000c;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+z-index:9999;
+}
+.i8Dialog{
+width:100%;
+max-width:380px;
+background:linear-gradient(145deg,#38101b,#141414);
+border:1px solid #d4af37;
+border-radius:22px;
+padding:25px;
+text-align:center;
+box-shadow:0 15px 50px #000;
+}
+.i8Dialog h2{
+color:#f5d87b;
+margin:12px 0;
+}
+.i8Dialog p{
+color:#ddd;
+line-height:1.6;
+font-size:14px;
+}
+.i8Dialog button{
+width:100%;
+margin-top:12px;
+}
+.i8DialogIcon{
+font-size:40px;
+}
+.i8DialogBrand{
+color:#d4af37;
+font-weight:bold;
+letter-spacing:3px;
+font-size:12px;
+margin-top:20px;
+}
+`;
+
+document.head.appendChild(linkUpgradeStyle);
+
+// FRIENDLY NOTIFICATION SYSTEM
+
+function i8Notification(icon,title,message,actions=[]){
+
+const previous=document.querySelector('.i8Overlay');
+
+if(previous)previous.remove();
+
+const overlay=element('div',undefined,'i8Overlay');
+const dialog=element('div',undefined,'i8Dialog');
+
+dialog.setAttribute('role','dialog');
+dialog.setAttribute('aria-modal','true');
+dialog.setAttribute('aria-label',title);
+
+dialog.appendChild(
+element('div',icon,'i8DialogIcon')
+);
+
+dialog.appendChild(element('h2',title));
+dialog.appendChild(element('p',message));
+
+actions.forEach(action=>{
+
+const button=element('button',action.label,'primary');
+
+button.onclick=()=>{
+overlay.remove();
+action.run();
+};
+
+dialog.appendChild(button);
+
+});
+
+const close=element('button','Continue Creating');
+
+close.onclick=()=>overlay.remove();
+
+dialog.appendChild(close);
+
+dialog.appendChild(
+element('div','IMAGIN8 623','i8DialogBrand')
+);
+
+overlay.appendChild(dialog);
+document.body.appendChild(overlay);
+
+close.focus();
+
+}
+
+function showOfflineNotice(){
+
+i8Notification(
+'📶',
+"You're Currently Offline",
+"Your creativity doesn't need Wi-Fi, but streaming music does! Please connect to the internet to open Spotify, Apple Music or YouTube. You can still generate creative concepts and discover songs offline."
+);
+
+}
+
+// IMPROVED MUSIC METADATA
+
+const musicAliases={
+
+'Walk This Way':{
+titles:['Walk This Way'],
+artists:['Run DMC','Run-D.M.C.','Run DMC & Aerosmith']
+},
+
+'Concrete Schoolyard':{
+titles:['Concrete Schoolyard'],
+artists:['Jurassic 5']
+},
+
+'They Reminisce Over You (T.R.O.Y.)':{
+titles:[
+'They Reminisce Over You',
+'They Reminisce Over You (T.R.O.Y.)',
+'T.R.O.Y.'
+],
+artists:[
+'Pete Rock & CL Smooth',
+'Pete Rock and C.L. Smooth'
+]
+},
+
+'Respiration':{
+titles:['Respiration'],
+artists:['Black Star','Mos Def & Talib Kweli']
+}
+
+};
+
+// SMART NORMALIZATION
+
+function smartNormalize(value){
+
+return String(value||'')
+.toLowerCase()
+.normalize('NFD')
+.replace(/[\u0300-\u036f]/g,'')
+.replace(/&/g,' and ')
+.replace(/[^a-z0-9]/g,'');
+
+}
+
+function cleanMusicTitle(value){
+
+return String(value||'')
+.replace(
+/[\(\[]\s*(feat\.?|featuring|ft\.?|remaster(?:ed)?|explicit|clean|album version).*?[\)\]]/gi,
+''
+)
+.replace(
+/\s+-\s+(?:\d{4}\s+)?remaster(?:ed)?.*$/i,
+''
+)
+.trim();
+
+}
+
+function cleanMusicArtist(value){
+
+return String(value||'')
+.replace(
+/\s*[\(\[]?\s+(feat\.?|featuring|ft\.?)\s+.*$/i,
+''
+)
+.trim();
+
+}
+
+function getMusicMetadata(song){
+
+const aliases=musicAliases[song.title]||{};
+
+return {
+
+titles:[
+song.title,
+...(aliases.titles||[])
+],
+
+artists:[
+song.artist,
+...(aliases.artists||[])
+]
+
+};
+
+}
+
+// CONSERVATIVE TRACK MATCHING
+
+function smartTrackScore(track,song){
+
+const metadata=getMusicMetadata(song);
+
+const actualTitle=smartNormalize(
+cleanMusicTitle(track.trackName)
+);
+
+const actualArtist=smartNormalize(
+cleanMusicArtist(track.artistName)
+);
+
+if(!actualTitle || !actualArtist)return 0;
+
+const titleMatch=metadata.titles.some(title=>
+smartNormalize(cleanMusicTitle(title))===actualTitle
+);
+
+if(!titleMatch)return 0;
+
+let artistScore=0;
+
+metadata.artists.forEach(artist=>{
+
+const expected=smartNormalize(
+cleanMusicArtist(artist)
+);
+
+if(!expected)return;
+
+if(actualArtist===expected){
+
+artistScore=Math.max(artistScore,60);
+
+}else if(
+expected.length>=5 &&
+actualArtist.startsWith(expected+'and')
+){
+
+artistScore=Math.max(artistScore,40);
+
+}
+
+});
+
+if(!artistScore)return 0;
+
+const requested=song.title.toLowerCase();
+const returned=(track.trackName||'').toLowerCase();
+
+const alternateVersion=
+/\b(remix|karaoke|tribute|cover|live|instrumental)\b/i;
+
+if(
+alternateVersion.test(returned) &&
+!alternateVersion.test(requested)
+){
+
+return 0;
+
+}
+
+let points=100+artistScore;
+
+if(
+smartNormalize(track.trackName)===
+smartNormalize(song.title)
+){
+
+points+=20;
+
+}
+
+return points;
+
+}
+
+// PERSISTENT APPLE MUSIC LINK CACHE
+
+const i8CacheKey='imagin8-apple-links-v022';
+
+let savedAppleLinks={};
+
+try{
+
+savedAppleLinks=JSON.parse(
+localStorage.getItem(i8CacheKey)||'{}'
+)||{};
+
+}catch(error){
+
+savedAppleLinks={};
+
+}
+
+function validAppleURL(value){
+
+try{
+
+const url=new URL(value);
+
+return url.protocol==='https:' &&
+url.hostname==='music.apple.com';
+
+}catch(error){
+
+return false;
+
+}
+
+}
+
+function saveAppleLink(key,url){
+
+if(!validAppleURL(url))return;
+
+savedAppleLinks[key]={
+url:url,
+savedAt:Date.now()
+};
+
+try{
+
+localStorage.setItem(
+i8CacheKey,
+JSON.stringify(savedAppleLinks)
+);
+
+}catch(error){}
+
+}
+
+// APPLE MUSIC SEARCH FALLBACK
+
+function appleManualURL(song){
+
+const query=encodeURIComponent(
+song.title+' '+song.artist
+);
+
+return 'https://music.apple.com/us/search?term='+query;
+
+}
+
+function showAppleFallback(song){
+
+i8Notification(
+'🎵',
+'Let’s Find Your Song',
+'IMAGIN8 could not confirm an exact Apple Music recording for "'+
+song.title+
+'". Try searching manually or copy the song and artist name.',
+[
+{
+label:'Search Apple Music',
+run:()=>window.open(
+appleManualURL(song),
+'_blank',
+'noopener,noreferrer'
+)
+},
+{
+label:'Copy Song & Artist',
+run:async()=>{
+
+const text=song.title+' — '+song.artist;
+
+try{
+
+await navigator.clipboard.writeText(text);
+
+i8Notification(
+'✓',
+'Song Information Copied',
+text
+);
+
+}catch(error){
+
+window.prompt(
+'Copy this song information:',
+text
+);
+
+}
+
+}
+}
+]
+);
+
+}
+
+// MULTIPLE CATALOG SEARCH STRATEGIES
+
+async function searchAppleCatalog(query){
+
+const controller=new AbortController();
+
+const timer=setTimeout(
+()=>controller.abort(),
+5000
+);
+
+try{
+
+const response=await fetch(
+'https://itunes.apple.com/search?term='+
+encodeURIComponent(query)+
+'&country=US&media=music&entity=song&limit=50',
+{signal:controller.signal}
+);
+
+if(!response.ok)return [];
+
+const data=await response.json();
+
+return data.results||[];
+
+}catch(error){
+
+return [];
+
+}finally{
+
+clearTimeout(timer);
+
+}
+
+}
+
+// SMART APPLE MUSIC LOOKUP
+
+openAppleTrack=async function(song){
+
+if(navigator.onLine===false){
+
+showOfflineNotice();
+return;
+
+}
+
+const key=smartNormalize(
+song.title+' '+song.artist
+);
+
+const cached=savedAppleLinks[key];
+
+if(
+cached &&
+validAppleURL(cached.url) &&
+Date.now()-cached.savedAt<2592000000
+){
+
+window.open(
+cached.url,
+'_blank',
+'noopener,noreferrer'
+);
+
+return;
+
+}
+
+const tab=window.open('about:blank','_blank');
+
+if(!tab){
+
+showAppleFallback(song);
+return;
+
+}
+
+try{
+
+tab.opener=null;
+
+tab.document.body.style.cssText=
+'background:#170609;color:#f5d87b;'+
+'font-family:Arial;text-align:center;padding:50px;';
+
+tab.document.body.textContent=
+'IMAGIN8 623 — Finding your music...';
+
+const metadata=getMusicMetadata(song);
+
+const queries=[
+song.title+' '+song.artist,
+cleanMusicTitle(song.title)+' '+
+cleanMusicArtist(song.artist),
+(metadata.titles[1]||song.title)+' '+
+(metadata.artists[1]||song.artist)
+];
+
+const uniqueQueries=[...new Set(queries)];
+
+let best=null;
+let bestScore=0;
+
+for(const query of uniqueQueries){
+
+if(tab.closed)return;
+
+const results=await searchAppleCatalog(query);
+
+results.forEach(track=>{
+
+if(!validAppleURL(track.trackViewUrl))return;
+
+const points=smartTrackScore(track,song);
+
+if(points>bestScore){
+
+best=track;
+bestScore=points;
+
+}
+
+});
+
+if(bestScore>=180)break;
+
+}
+
+if(tab.closed)return;
+
+if(best && bestScore>=140){
+
+saveAppleLink(key,best.trackViewUrl);
+
+tab.location.href=best.trackViewUrl;
+
+}else{
+
+tab.close();
+showAppleFallback(song);
+
+}
+
+}catch(error){
+
+if(!tab.closed)tab.close();
+
+showAppleFallback(song);
+
+}
+
+};
+
+// APPLY OFFLINE PROTECTION TO ALL MUSIC LINKS
+
+document.addEventListener('click',event=>{
+
+const link=event.target.closest('.links a');
+
+if(!link)return;
+
+if(navigator.onLine===false){
+
+event.preventDefault();
+event.stopImmediatePropagation();
+
+showOfflineNotice();
+
+}
+
+},true);
+
+// UPDATE VERSION
+
+document.querySelector('footer').innerHTML=
+'IMAGIN8 623<br>'+
+'A PROJECT 623 CREATION<br>'+
+'v0.2.2 — Smart Music Link Edition';
+
+// END OF v0.2.2 UPGRADE
+
+// ==========================================
+// IMAGIN8 623 v0.2.3
+// DIRECT MUSIC LINK EDITION
+// ==========================================
+
+
+const directAppleLinks =
+window.IMAGIN8MusicLibrary?.directAppleLinks || {};
+
+
+// PRESERVE SMART LOOKUP AND FALLBACK
+
+const previousAppleLookup = openAppleTrack;
+
+// DIRECT LINK PRIORITY
+
+openAppleTrack = async function(song){
+
+if(navigator.onLine === false){
+
+showOfflineNotice();
+return;
+
+}
+
+const key = song.title + '|' + song.artist;
+
+const directURL = directAppleLinks[key];
+
+if(directURL && validAppleURL(directURL)){
+
+window.open(
+directURL,
+'_blank',
+'noopener,noreferrer'
+);
+
+return;
+
+}
+
+// USE SMART LOOKUP FOR OTHER SONGS
+
+return previousAppleLookup(song);
+
+};
+
+// DIRECT LINK INDICATOR
+
+const previousMusicCard = createSongCard;
+
+createSongCard = function(song,theme,filters){
+
+const card = previousMusicCard(
+song,theme,filters
+);
+
+const key = song.title + '|' + song.artist;
+
+if(directAppleLinks[key]){
+
+const indicator = element(
+'p',
+'✓ Direct Apple Music Link Available'
+);
+
+indicator.style.color = '#e4bb50';
+indicator.style.fontWeight = 'bold';
+indicator.style.fontSize = '12px';
+
+card.insertBefore(
+indicator,
+card.querySelector('.links')
+);
+
+}
+
+return card;
+
+};
+
+// UPDATE VERSION
+
+document.querySelector('footer').innerHTML =
+'IMAGIN8 623<br>'+
+'A PROJECT 623 CREATION<br>'+
+'v0.2.3 — Direct Music Link Edition';
+
+// END OF v0.2.3 UPGRADE
+
+// ==========================================
+// IMAGIN8 623 v0.2.4
+// MUSIC DATABASE FOUNDATION EDITION
+// ==========================================
+
+
+const independentLibrary = window.IMAGIN8MusicLibrary;
+
+try {
+  const tracks = independentLibrary?.getTracks();
+
+  if (!Array.isArray(tracks) || tracks.length === 0) {
+    throw new Error('Music database unavailable');
+  }
+
+  songs.length = 0;
+  tracks.forEach(track => songs.push(track));
+
+  const libraryStats = independentLibrary.getStats();
+
+  document.querySelector('footer').innerHTML =
+    'IMAGIN8 623<br>'+
+    'A PROJECT 623 CREATION<br>'+
+    'v0.2.4.1 — Unified Music Database Edition<br>'+
+    libraryStats.total+' Curated Music Records<br>'+
+    libraryStats.appleVerified+' Verified Apple Music Links';
+
+} catch (error) {
+  console.error('IMAGIN8 database error:', error);
+
+  document.querySelector('footer').innerHTML =
+    'IMAGIN8 623<br>'+
+    'v0.2.4.1 — Unified Music Database Edition<br>'+
+    'Music database unavailable.<br>'+
+    'Please reconnect to the internet and reopen IMAGIN8.';
+}
+
+// END OF v0.2.4.1 UPGRADE
+
+
+
+
+if('serviceWorker' in navigator){
+navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+<script src="studio-engine.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
+

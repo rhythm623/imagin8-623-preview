@@ -1,0 +1,24 @@
+:root{color-scheme:dark;--accent:#e8c17a;--muted:#ab9ca4;--surface:#20191e;--edge:#46343c;--bg:#100c10}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at top,#30141d,var(--bg) 60%);color:#f8f2f4;padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom));min-height:100dvh}
+header{max-width:720px;margin:auto;text-align:left;padding:20px 20px 5px;display:flex;align-items:center;gap:14px}
+header .rays{display:none}header .logo{font-size:28px;letter-spacing:-1px;white-space:nowrap}header .gold{color:var(--accent)}header>div.gold{font-size:19px!important;align-self:center}header .slogan{display:none}
+main{max-width:720px;padding:14px 20px}h1,h2,h3,h4{letter-spacing:-.025em}h2,h3,h4{color:var(--accent)}h1{font-size:29px;margin:0;line-height:1.12}p{line-height:1.5}
+.hero{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--edge);background:#150c0c;margin-bottom:22px;min-height:240px;display:grid;align-content:end}
+.hero img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain}
+.hero-copy{padding:18px;background:linear-gradient(160deg,#271a20,#181216)}.hero-copy p{margin:6px 0 0;color:#d8c5ce;font-size:13px}
+.menu{gap:10px}.tile{border:1px solid var(--edge);background:linear-gradient(150deg,#2e2128,#1b1519);padding:14px;text-align:left;min-height:112px;border-radius:17px;color:#fff;font-weight:650;box-shadow:0 5px 16px #0003;font-size:15px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px}.tile span{font-size:23px;margin:0;color:var(--accent);line-height:1}.tile small{margin:0;font-size:11px;line-height:1.3;color:var(--muted)}.tile.active{border-color:#94744b}
+button{border:1px solid var(--edge);background:#2c2128;border-radius:12px;min-height:44px}button:active{transform:scale(.98)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.panel,.result,.song{background:var(--surface);border:1px solid var(--edge);border-radius:18px}.result,.song{padding:16px}.panel h2{margin-top:0}.primary{background:var(--accent);color:#21160b}.home{display:none}.bottomNav,.floatingNav{display:none!important}
+select,input,textarea{background:#161216;border:1px solid var(--edge);border-radius:11px}.notice{background:#352b20;color:#e5c78d}
+footer{color:var(--muted);padding:10px 20px 24px;font-size:11px;line-height:1.6}
+.studio-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:7px;background:#171217ed;backdrop-filter:blur(24px);border-top:1px solid var(--edge);padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:1100}
+.studio-nav button{border:0;background:none;flex:1;max-width:135px;color:var(--muted);padding:5px 2px;font-size:11px;min-width:0;line-height:1.3}.studio-nav button span{display:block;font-size:21px;color:inherit;margin-bottom:3px}.studio-nav button[aria-current=page]{color:var(--accent);background:#32262b}
+.studio-action{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.studio-action button{flex:1;font-size:13px;padding:9px}.studio-heading{margin:16px 0 8px;color:var(--accent)}.studio-empty{padding:16px;color:var(--muted)}
+.studio-stage{position:relative;height:260px;background:linear-gradient(#392c35,#171216);border:1px solid var(--edge);border-radius:14px;margin:15px 0 6px;overflow:hidden}.studio-dot{width:23px;height:23px;border-radius:50%;background:var(--accent);color:#241706;display:grid;place-content:center;font-size:10px;font-weight:bold;position:absolute;transform:translate(-50%,-50%)}.stage-front{text-align:center;font-size:11px;letter-spacing:2px;color:var(--muted)}
+.studio-swatch{display:inline-block;width:44px;height:44px;border:1px solid #ffffff45;border-radius:10px;margin:3px}
+@media(max-width:370px){main{padding:12px}.tile{font-size:13px;padding:12px}.hero{min-height:0}header{padding:16px 12px 4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+.studio-dot{width:var(--dot-size,23px);height:var(--dot-size,23px);font-size:clamp(6px,calc(var(--dot-size,23px)*.5),11px)}
+.studio-details{border:1px solid var(--edge);border-radius:12px;padding:12px;margin:16px 0}.studio-details summary{font-weight:600;min-height:28px}.studio-details button{margin:8px 0}.check-label{display:flex;align-items:center;gap:10px;min-height:44px}.check-label input{width:20px;height:20px;accent-color:var(--accent)}.studio-edit{padding:12px 0}
