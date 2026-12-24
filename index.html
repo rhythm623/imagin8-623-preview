@@ -144,7 +144,7 @@ border-top:1px solid #8b6633;
 .category{margin-top:20px}
 summary{cursor:pointer;color:#e4bb50}
 </style>
-<link rel="stylesheet" href="studio.css?v=033">
+<link rel="stylesheet" href="studio.css?v=034">
 </head>
 <body>
 
@@ -370,7 +370,7 @@ v0.2.0 — Musical Inspiration Edition
 </footer>
 
 
-<script src="./music-library.js?v=032"></script>
+<script src="./music-library.js?v=034"></script>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -540,10 +540,11 @@ return points;
 
 function songReason(song,theme,filters){
 const reasons=[];
-const matches=themeMatches(song,theme);
+const evidence=window.IMAGIN8Studio?.themeEvidence(song,theme);
+const matches=evidence?[...evidence.direct,...evidence.related]:themeMatches(song,theme);
 
 if(matches.length){
-reasons.push('Theme connection: '+matches.join(', ')+'.');
+reasons.push('Editorial theme connection: '+matches.join(', ')+'.');
 }
 
 if(song.moods.includes(filters.mood)){
@@ -1065,7 +1066,7 @@ box.appendChild(element(
 ));
 
 box.appendChild(element(
-'p','Smart Genre Matching: '+filters.genre+(filters.era&&filters.era!=='Any era'?' • '+filters.era:'')
+'p','Music discovery: '+filters.genre+(filters.era&&filters.era!=='Any era'?' • '+filters.era:'')
 ));
 
 box.appendChild(element(
@@ -1075,43 +1076,26 @@ box.appendChild(element(
 ));
 
 const used=new Set();
-
-const eligible=songs.filter(song=>
-eligibleSong(song,filters)
-);
-
-const groups=categories.map(category=>{
-
-const section=element(
-'div',undefined,'category'
-);
-
-section.appendChild(element('h4',category));
-
-const list=element('div');
-section.appendChild(list);
-
-const more=element(
-'button','Discover More '+category,'more'
-);
-
-section.appendChild(more);
-box.appendChild(section);
-
-return {category,list,more};
-
-});
-
-function available(category){
-
-return shuffle(eligible)
-.filter(song=>song.category===category)
-.filter(song=>!used.has(song.id))
-.sort((a,b)=>
-score(b,theme,filters)-score(a,theme,filters)
-);
-
+const historyKey='imagin8.music.recent.v1';
+let recent=[];
+try{recent=JSON.parse(sessionStorage.getItem(historyKey)||'[]');if(!Array.isArray(recent))recent=[]}catch{}
+const engine=window.IMAGIN8Studio;
+const eligible=songs.filter(song=>engine.eligibleMusic(song,filters));
+const key=s=>s.recordingKey||String(s.id);
+const shown=[];
+function remember(matches){
+ shown.push(...matches.map(key));
+ try{sessionStorage.setItem(historyKey,JSON.stringify([...new Set([...shown.slice().reverse(),...recent])].slice(0,120)))}catch{}
 }
+const groups=categories.map(category=>{
+ const section=element('div',undefined,'category');
+ section.appendChild(element('h4',category));
+ const list=element('div');section.appendChild(list);
+ const more=element('button','Discover More '+category,'more');
+ section.appendChild(more);box.appendChild(section);
+ return {category,list,more};
+});
+function available(category){return eligible.filter(song=>song.category===category&&!used.has(key(song)))}
 
 const allMore=element(
 'button','✦ Discover More Songs','primary'
@@ -1143,12 +1127,12 @@ allMore.textContent='All matching songs shown';
 
 function addSongs(group,count){
 
-const matches=available(group.category)
-.slice(0,count);
+const matches=engine.selectMusic(eligible,theme,filters,{category:group.category,used,recent,count});
+remember(matches);
 
 matches.forEach(song=>{
 
-used.add(song.id);
+
 
 group.list.appendChild(
 createSongCard(song,theme,filters)
@@ -1203,11 +1187,72 @@ box.appendChild(element(
 box.appendChild(element(
 'p',
 eligible.length+
-' tracks match your genre, age and vocal preferences. Library: '+
+' tracks match your genre, age, era and vocal preferences. Recently suggested tracks are deprioritized; repeats may occur when the matching pool is small. Library: '+
 songs.length+
 ' curated tracks. Category labels are editorial selections.'
 ));
 
+// Separate catalog research results from curated dance recommendations.
+const catalog=element('section',undefined,'catalog-discovery');
+catalog.append(element('h4','Explore the wider music catalog'),
+ element('p','Search the online catalog beyond the curated library. Results are keyword-based leads, not verified theme, dance genre, energy, vocal or age matches. Review the exact recording before use.'));
+const status=element('p','');status.setAttribute('role','status');
+const list=element('div');
+const moreCatalog=element('button','Search online for more songs','primary');moreCatalog.type='button';
+const queries=engine.catalogQueries(theme,filters),excluded=new Set(songs.map(s=>engine.catalogKey(s.title,s.artist)));
+let cursor=0,queue=[],loading=false,found=0;
+function fallbackLinks(){
+ const links=element('div',undefined,'links');
+ for(const q of queries.slice(0,3)){
+  const a=element('a','Search Apple Music: '+q,'apple');a.href='https://music.apple.com/us/search?term='+encodeURIComponent(q);a.target='_blank';a.rel='noopener noreferrer';links.appendChild(a);
+ }
+ catalog.append(links);
+}
+let hasFallback=false;
+function showCandidates(){
+ const selected=queue.splice(0,20);
+ for(const song of selected){
+  const card=element('article',undefined,'song');
+  card.append(element('strong',song.title),element('div',song.artist,'artist'),element('p',song.genre+' • catalog release year '+song.year));
+  const links=element('div',undefined,'links');
+  const q=encodeURIComponent(song.title+' '+song.artist);
+  for(const [label,url,cls] of [['Apple Music','https://music.apple.com/us/search?term='+q,'apple'],['Spotify','https://open.spotify.com/search/'+q,'spotify']]){
+   const a=element('a',label,cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.appendChild(a);
+  }
+  card.append(links);list.append(card);found++;
+ }
+ return selected.length;
+}
+async function discoverCatalog(){
+ if(loading)return;
+ loading=true;moreCatalog.disabled=true;status.textContent='Searching song metadata…';
+ let failed=0;
+ try{
+  if(queue.length<20&&cursor<queries.length){
+   const batch=queries.slice(cursor,cursor+3);cursor+=batch.length;
+   await Promise.all(batch.map(async term=>{
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6000);
+    try{
+     const url='https://itunes.apple.com/search?media=music&entity=song&country=US&limit=60&explicit=No&term='+encodeURIComponent(term);
+     const response=await fetch(url,{signal:controller.signal});
+     if(!response.ok)throw Error('Catalog unavailable');
+     const data=await response.json();
+     const candidates=engine.catalogCandidates(data.results,filters,excluded);
+     for(const track of candidates){excluded.add(track.key);queue.push(track)}
+    }catch{failed++}finally{clearTimeout(timer)}
+   }));
+  }
+  const added=showCandidates();
+  status.textContent=found?found+' distinct online leads shown. Review each recording.':(failed?'Online catalog unavailable. You can still use the curated collection or open a catalog search below.':'No additional leads found with these settings. Try more keywords or adjust your filters.');
+  if(failed&&!hasFallback){fallbackLinks();hasFallback=true}
+  if(!added&&cursor>=queries.length&&!hasFallback){fallbackLinks();hasFallback=true}
+ }finally{
+  loading=false;moreCatalog.disabled=!queue.length&&cursor>=queries.length;
+  moreCatalog.textContent=moreCatalog.disabled?'All current search leads shown':'Discover more online songs';
+ }
+}
+moreCatalog.onclick=discoverCatalog;
+catalog.append(moreCatalog,status,list);box.append(catalog);
 parent.appendChild(box);
 
 };
@@ -1948,8 +1993,9 @@ if('serviceWorker' in navigator){
 navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 </script>
-<script src="studio-engine.js?v=033"></script>
-<script src="studio.js?v=033"></script>
+<script src="studio-engine.js?v=034"></script>
+<script src="studio.js?v=034"></script>
 </body>
 </html>
+
 
