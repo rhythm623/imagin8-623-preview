@@ -14,8 +14,8 @@ assert.throws(()=>eng.parseVault(JSON.stringify([{...item,type:'Formation Genera
 assert.throws(()=>eng.parseVault('not JSON'));assert.throws(()=>eng.parseVault('[null]'));
 let merged=eng.mergeVault([item],[item,second]);assert.equal(merged.added,1);assert.equal(merged.items.length,2);assert.notEqual(merged.items[0].id,merged.items[1].id);
 assert.equal(eng.selectVault(merged.items,{favorites:true}).length,1);assert.equal(eng.selectVault(merged.items,{query:'SECOND'})[0].title,'Beta');assert.equal(eng.selectVault(merged.items,{sort:'Oldest'})[0].title,'Beta');
-const ctx=vm.createContext({window:{},console});vm.runInContext(fs.readFileSync(__dirname+'/music-library.js','utf8'),ctx);const library=ctx.window.IMAGIN8MusicLibrary,stats=library.getStats();assert.equal(stats.total,127);assert.equal(stats.appleVerified,4);
-console.log('PASS: concept relevance and non-repeat preference; all 150 formation combinations; Vault validation, merge/deduplication, search, filtering, sorting; 127-track library and four direct links.');
+const ctx=vm.createContext({window:{},console});vm.runInContext(fs.readFileSync(__dirname+'/music-library.js','utf8'),ctx);const library=ctx.window.IMAGIN8MusicLibrary,stats=library.getStats();assert.equal(stats.total,235);assert.equal(stats.appleVerified,4);
+console.log('PASS: concept relevance and non-repeat preference; all 150 formation combinations; Vault validation, merge/deduplication, search, filtering, sorting; 235-track library and four direct links.');
 const old=eng.formationData({n:3,shape:'Circle'});assert.deepEqual(old.labels,['1','2','3']);assert.equal(old.frames.length,1);
 const named=eng.formationData({n:3,shape:'Circle',labels:['Alvin','14','Lorie']});assert.deepEqual(named.labels,['Alvin','14','Lorie']);
 const start=[{t:0,points:[[10,20],[90,80],[50,50]]}];
@@ -26,3 +26,32 @@ assert.throws(()=>eng.formationData({n:3,shape:'Circle',labels:['A']}));
 assert.throws(()=>eng.formationData({n:3,shape:'Circle',frames:[{t:0,points:[[0,0]]}]}));
 assert.ok(eng.validItem({...item,type:'Formation Generator',body:JSON.stringify({...named,frames:cues,audio:{id:'test',name:'music.wav'}})}));
 console.log('PASS: named/numbered dancers, legacy saved formation migration, timed cue interpolation, cue replacement and validation.');
+
+const tracks=library.getTracks();
+const filters={genre:'Contemporary',age:'Adult',size:'Solo',mood:'Emotional',tempo:'Any',vocals:'Any',era:'Any era'};
+const select=(theme,opts={})=>eng.selectMusic(tracks,theme,filters,{random:()=>0.5,...opts});
+const first=select('overcoming hardship',{category:'Hidden Gems'});
+const nextMusic=select('overcoming a difficult experience',{category:'Hidden Gems',recent:first.map(t=>t.recordingKey)});
+assert.equal(first.length,5);assert.equal(nextMusic.length,5);
+assert.ok(nextMusic.filter(t=>!first.some(a=>a.recordingKey===t.recordingKey)).length>=3);
+assert.ok(eng.themeEvidence({title:'A Song',tags:'resilience strength'},'overcoming hardship').related.includes('resilience'));
+assert.ok(eng.musicRelevance({title:'A Song',tags:'resilience',moods:'Emotional',energy:'Slow'},'overcoming hardship',filters)>eng.musicRelevance({title:'Another Song',tags:'ocean',moods:'Emotional',energy:'Slow'},'overcoming hardship',filters));
+const used=new Set();const batch=select('dreams',{used,count:15});const more=select('dreams',{used,count:15});assert.equal(new Set([...batch,...more].map(t=>t.recordingKey)).size,batch.length+more.length);
+for(const genre of ['Contemporary','Lyrical','Ballet','Jazz','Hip Hop','Tap','Musical Theater','Acro','Open']){
+ const f={...filters,genre,age:'Mini (5-8)'};
+ const young=eng.selectMusic(tracks,'friendship',f,{count:20});
+ assert.ok(young.length>0,genre+' instrumental pool');assert.ok(young.every(t=>t.vocals==='Instrumental'&&(genre==='Open'||t.genres.includes(genre))));
+}
+const restricted={...filters,genre:'Jazz',age:'Adult',era:'2020s',vocals:'Vocals'};
+assert.ok(eng.selectMusic(tracks,'joy',restricted,{count:20}).every(t=>t.era==='2020s'&&t.vocals==='Vocals'&&t.genres.includes('Jazz')));
+assert.ok(tracks.every(t=>t.recordingKey&&t.era));assert.equal(new Set(tracks.map(t=>t.recordingKey)).size,tracks.length);
+console.log('PASS: semantic theme matching, repeat reduction, no duplicates across Discover More batches, all nine genre/young dancer guards, era and vocal filters, catalog integrity.');
+const queryList=eng.catalogQueries('overcoming fear',filters);assert.ok(queryList.length>5);assert.equal(queryList.length,new Set(queryList).size);
+const candidate={kind:'song',trackName:'New Song',artistName:'New Artist',trackExplicitness:'notExplicit',primaryGenreName:'Pop',releaseDate:'2024-01-01'};
+assert.equal(eng.catalogCandidates([candidate,candidate],filters).length,1);
+assert.equal(eng.catalogCandidates([{...candidate,trackExplicitness:'explicit'}],filters).length,0);
+assert.equal(eng.catalogCandidates([candidate],{...filters,age:'Mini (5-8)'}).length,0);
+assert.equal(eng.catalogCandidates([{...candidate,trackName:'New Song (Instrumental)'}],{...filters,age:'Mini (5-8)'}).length,1);
+assert.equal(eng.catalogCandidates([candidate],{...filters,era:'1990s'}).length,0);
+assert.equal(eng.catalogCandidates([candidate],filters,new Set([eng.catalogKey('New Song','New Artist')])).length,0);
+console.log('PASS: broad online keyword query generation, metadata-only candidate extraction, duplicate/explicit/age/era restrictions.');

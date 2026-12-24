@@ -10,6 +10,92 @@ function chooseConcepts(ideas,direction,mood,mode,seen,random=Math.random){
  scored.sort((a,b)=>b.score-a.score);
  return scored.slice(0,Math.min(3,ideas.length)).map(a=>a.idea);
 }
+// Music discovery uses editorial metadata only (never audio or lyrics).
+const themeFamilies=[
+ ['resilience','overcome','overcoming','survive','rebuild','recovery','persevere','rising','rise','comeback','healing','adversity'],
+ ['courage','brave','bravery','fearless','bold','confidence','believe','empowerment','strength'],
+ ['freedom','escape','release','liberty','liberation','breakaway','independent','independence','flying','fly'],
+ ['friendship','friends','friend','teamwork','together','bond','unity','belonging','community','connection','support'],
+ ['love','romance','heart','affection','devotion','tenderness','relationship'],
+ ['memory','memories','nostalgia','remember','remembering','past','reflection','loss','grief','goodbye','farewell','longing'],
+ ['mystery','mysterious','secret','secrets','unknown','shadow','shadows','darkness','suspense','haunted','eerie'],
+ ['joy','joyful','happy','happiness','celebrate','celebration','party','fun','playful','laughter'],
+ ['wonder','magic','magical','imagination','fantasy','dream','dreams','dreaming','whimsical','curiosity'],
+ ['journey','adventure','travel','discovery','explore','exploration','change','transformation','growth','new beginnings'],
+ ['identity','individuality','self','authenticity','acceptance','expression','unique','difference'],
+ ['nature','ocean','sea','water','forest','earth','rain','storm','wind','flowers','birds','seasons'],
+ ['time','clock','future','technology','mechanical','robot','space','stars','universe','cosmic'],
+ ['hope','optimism','light','faith','inspiration','uplifting','renewal','possibility'],
+ ['struggle','conflict','battle','tension','anger','fight','rebellion','chaos','power','powerful'],
+ ['ambition','achievement','victory','success','determination','goal','dream','dreams','work']
+];
+const ignored=new Set(['the','and','with','for','about','from','into','that','this','where','when','through','their','your','song','dance','music','theme','story','routine','interpretation','open','a','an','of','to','in','on']);
+function musicWords(value){return new Set([...tokens(String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,''))].filter(w=>!ignored.has(w)&&w.length>2))}
+function themeEvidence(song,theme){
+ const words=musicWords(theme), metadata=musicWords([song.tags,song.title].join(' '));
+ const direct=[...metadata].filter(w=>words.has(w));
+ const related=new Set();
+ for(const family of themeFamilies){if(family.some(w=>words.has(w))){for(const word of family){if(metadata.has(word)&&!direct.includes(word))related.add(word)}}}
+ return {direct,related:[...related]};
+}
+function eligibleMusic(song,filters){
+ const genre=filters.genre;
+ if(genre!=='Open'&&!String(song.genres).includes(genre))return false;
+ if(filters.era&&filters.era!=='Any era'&&(song.era||'Unclassified')!==filters.era)return false;
+ if(filters.vocals!=='Any'&&song.vocals!==filters.vocals)return false;
+ if(/^(Mini|Junior)/.test(filters.age)&&song.vocals!=='Instrumental')return false;
+ return true;
+}
+function musicRelevance(song,theme,filters){
+ const match=themeEvidence(song,theme);
+ return Math.min(24,match.direct.length*8)+Math.min(12,match.related.length*4)
+ + (String(song.moods).includes(filters.mood)?5:0)
+ + (filters.tempo!=='Any'&&song.energy===filters.tempo?5:0)
+ + (['Large Group','Line','Production'].includes(filters.size)&&['Building','Fast'].includes(song.energy)?2:0);
+}
+function selectMusic(tracks,theme,filters,{category,used=new Set(),recent=[],count=5,random=Math.random}={}){
+ const key=s=>s.recordingKey||String(s.id);
+ const artists=new Map(),eras=new Map(),chosen=[];
+ for(const song of tracks){if(used.has(key(song))){artists.set(song.artist,(artists.get(song.artist)||0)+1);eras.set(song.era,(eras.get(song.era)||0)+1)}}
+ const pool=tracks.filter(s=>(!category||s.category===category)&&eligibleMusic(s,filters)&&!used.has(key(s))).map(s=>({song:s,base:musicRelevance(s,theme,filters),jitter:random()*2}));
+ while(pool.length&&chosen.length<count){
+  const ranked=pool.map((p,i)=>{const pos=recent.indexOf(key(p.song)),penalty=pos<0?0:pos<15?23:pos<45?15:8;
+   return {i,score:p.base+p.jitter-penalty-(artists.get(p.song.artist)||0)*6-(filters.era==='Any era'||!filters.era?(eras.get(p.song.era)||0)*1.5:0)}});
+  ranked.sort((a,b)=>b.score-a.score);
+  const {song}=pool.splice(ranked[0].i,1)[0];chosen.push(song);used.add(key(song));
+  artists.set(song.artist,(artists.get(song.artist)||0)+1);eras.set(song.era,(eras.get(song.era)||0)+1);
+ }
+ return chosen;
+}
+// Build a finite sequence of distinct catalog keyword searches from each theme.
+function catalogQueries(theme,filters){
+ const words=musicWords(theme),whole=String(theme||'').trim().slice(0,100);
+ const styles={'Contemporary':['indie','cinematic','ambient'],'Lyrical':['acoustic','piano','ballad'],'Jazz':['jazz','soul','funk'],'Hip Hop':['hip hop','rap','beats'],'Ballet':['classical','orchestral','piano'],'Tap':['swing','jazz','big band'],'Musical Theater':['musical','broadway','soundtrack'],'Acro':['cinematic','electronic','orchestral'],'Open':['soundtrack','indie','soul']};
+ const genreWords=styles[filters.genre]||styles.Open,related=[];
+ for(const family of themeFamilies){if(family.some(w=>words.has(w)))related.push(...family.filter(w=>!words.has(w)&&!w.includes(' ')).slice(0,3))}
+ const terms=[...new Set([...words,...related])].slice(0,10);
+ const stem=words.size?whole:filters.mood||'inspiration';
+ const suffix=filters.vocals==='Instrumental'||/^(Mini|Junior)/.test(filters.age)?' instrumental':'';
+ const qs=[stem,...terms.slice(0,3).map((w,i)=>w+' '+genreWords[i%genreWords.length]),...terms,...genreWords.map(w=>stem+' '+w),...genreWords.map(w=>filters.mood+' '+w)];
+ return [...new Set(qs.map(q=>(q+suffix).trim()).filter(Boolean))];
+}
+function catalogKey(title,artist){return [title,artist].map(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')).join('|')}
+function catalogCandidates(results,filters,excluded=new Set()){
+ const out=[],seen=new Set(excluded);
+ for(const r of results||[]){
+  if(r.kind!=='song'||typeof r.trackName!=='string'||typeof r.artistName!=='string'||r.trackExplicitness!=='notExplicit')continue;
+  // No inferred vocal/age safety. Restricted research returns only explicitly labeled instrumental versions.
+  if((filters.vocals==='Instrumental'||/^(Mini|Junior)/.test(filters.age))&&!/\binstrumental\b/i.test(r.trackName))continue;
+  if(filters.vocals==='Vocals'&&/\binstrumental\b/i.test(r.trackName))continue;
+  const release=String(r.releaseDate||'').slice(0,4),year=Number(release);
+  const era=release&&year>0?(year<1930?'1920s and earlier':Math.floor(year/10)*10+'s'):'Unclassified';
+  if(filters.era&&filters.era!=='Any era'&&era!==filters.era)continue;
+  const key=catalogKey(r.trackName,r.artistName);
+  if(seen.has(key))continue;seen.add(key);
+  out.push({key,title:r.trackName.slice(0,300),artist:r.artistName.slice(0,300),genre:String(r.primaryGenreName||'Unclassified').slice(0,100),year:release||'Unknown'});
+ }
+ return out;
+}
 function formationPoints(n,shape){
  if(!Number.isInteger(n)||n<1||n>30||!shapes.includes(shape))throw new Error('Invalid formation');
  if(n===1)return [[50,50]];
@@ -53,5 +139,6 @@ function parseVault(raw){let items=JSON.parse(raw);if(!Array.isArray(items)||ite
 function signature(i){return [i.type,i.title,i.body].join('\u0000')}
 function mergeVault(existing,incoming){const result=existing.map(cleanItem),ids=new Set(result.map(i=>i.id)),keys=new Set(result.map(signature));let added=0;for(const item of incoming){if(keys.has(signature(item)))continue;const copy=cleanItem(item);if(ids.has(copy.id)){let n=1;const root=copy.id.slice(0,100);while(ids.has(root+'-import-'+n))n++;copy.id=root+'-import-'+n}ids.add(copy.id);keys.add(signature(copy));result.push(copy);added++}return {items:result,added}}
 function selectVault(items,{type='All',query='',sort='Newest',favorites=false}={}){const q=query.trim().toLowerCase();let out=items.filter(i=>(type==='All'||i.type===type)&&(!favorites||i.favorite)&&(!q||(i.title+' '+i.body+' '+i.type).toLowerCase().includes(q)));return out.sort(sort==='Alphabetical'?(a,b)=>a.title.localeCompare(b.title):sort==='Oldest'?(a,b)=>Date.parse(a.date)-Date.parse(b.date):(a,b)=>Date.parse(b.date)-Date.parse(a.date))}
-return {types,shapes,chooseConcepts,formationPoints,dancerLabels,formationData,interpolateFrames,setFrame,validItem,parseVault,mergeVault,selectVault}
+return {types,shapes,chooseConcepts,themeEvidence,eligibleMusic,musicRelevance,selectMusic,catalogQueries,catalogKey,catalogCandidates,formationPoints,dancerLabels,formationData,interpolateFrames,setFrame,validItem,parseVault,mergeVault,selectVault}
 });
+

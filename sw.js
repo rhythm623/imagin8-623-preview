@@ -2,17 +2,16 @@
 
 
 
-const CACHE_NAME = 'imagin8-623-v0.3.3';
+const CACHE_NAME = 'imagin8-623-v0.3.4';
 const FILES = [
   './',
   './index.html',
-  './music-library.js?v=032',
+  './music-library.js?v=034',
   './manifest.json',
   './icon.png',
-  './stage.webp',
-  './studio.css?v=033',
-  './studio.js?v=033',
-  './studio-engine.js?v=033'
+  './studio.css?v=034',
+  './studio.js?v=034',
+  './studio-engine.js?v=034'
 ];
 
 
@@ -67,3 +66,4 @@ self.addEventListener('fetch', event => {
     )
   );
 });
+
