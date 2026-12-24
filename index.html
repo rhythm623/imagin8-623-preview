@@ -144,7 +144,7 @@ border-top:1px solid #8b6633;
 .category{margin-top:20px}
 summary{cursor:pointer;color:#e4bb50}
 </style>
-<link rel="stylesheet" href="studio.css?v=034">
+<link rel="stylesheet" href="studio.css?v=040">
 </head>
 <body>
 
@@ -370,7 +370,8 @@ v0.2.0 — Musical Inspiration Edition
 </footer>
 
 
-<script src="./music-library.js?v=034"></script>
+<script src="./music-library.js?v=040"></script>
+<script src="./expanded-engine.js?v=040"></script>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -1087,6 +1088,9 @@ function remember(matches){
  shown.push(...matches.map(key));
  try{sessionStorage.setItem(historyKey,JSON.stringify([...new Set([...shown.slice().reverse(),...recent])].slice(0,120)))}catch{}
 }
+const bulkSection=element('section',undefined,'catalog-discovery expanded-discovery');
+box.append(bulkSection);
+window.renderExpandedCatalog(bulkSection,theme,filters,songs);
 const groups=categories.map(category=>{
  const section=element('div',undefined,'category');
  section.appendChild(element('h4',category));
@@ -1970,7 +1974,7 @@ try {
   document.querySelector('footer').innerHTML =
     'IMAGIN8 623<br>'+
     'A PROJECT 623 CREATION<br>'+
-    'v0.2.4.1 — Unified Music Database Edition<br>'+
+    'v0.4.0 — Expanded Music Discovery<br>'+
     libraryStats.total+' Curated Music Records<br>'+
     libraryStats.appleVerified+' Verified Apple Music Links';
 
@@ -1993,8 +1997,9 @@ if('serviceWorker' in navigator){
 navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 </script>
-<script src="studio-engine.js?v=034"></script>
-<script src="studio.js?v=034"></script>
+<script src="studio-engine.js?v=040"></script>
+<script src="expanded-ui.js?v=040"></script>
+<script src="studio.js?v=040"></script>
 </body>
 </html>
 
