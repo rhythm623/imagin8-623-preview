@@ -52,3 +52,6 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 .hero img{flex:none;width:clamp(110px,37%,230px);height:auto!important;aspect-ratio:1;object-fit:contain;border-radius:12px}
 .hero-copy{padding:8px 6px;background:none;min-width:0}
 @media(max-width:620px){.hero{padding:10px;gap:8px}.hero-copy p{display:block;font-size:11px}.hero-copy h1{font-size:20px}}
+.expanded-discovery{margin:16px 0;padding:14px;border:1px solid var(--accent,#bd8c6b);border-radius:14px}
+.expanded-discovery input{width:100%;box-sizing:border-box;margin:8px 0}
+.expanded-discovery a{overflow-wrap:anywhere}

@@ -46,6 +46,7 @@ function eligibleMusic(song,filters){
  if(/^(Mini|Junior)/.test(filters.age)&&song.vocals!=='Instrumental')return false;
  return true;
 }
+function catalogRelatedTerms(theme){const words=musicWords(theme);return [...new Set(themeFamilies.filter(f=>f.some(w=>words.has(w))).flat().filter(w=>!words.has(w)))]}
 function musicRelevance(song,theme,filters){
  const match=themeEvidence(song,theme);
  return Math.min(24,match.direct.length*8)+Math.min(12,match.related.length*4)
@@ -139,6 +140,6 @@ function parseVault(raw){let items=JSON.parse(raw);if(!Array.isArray(items)||ite
 function signature(i){return [i.type,i.title,i.body].join('\u0000')}
 function mergeVault(existing,incoming){const result=existing.map(cleanItem),ids=new Set(result.map(i=>i.id)),keys=new Set(result.map(signature));let added=0;for(const item of incoming){if(keys.has(signature(item)))continue;const copy=cleanItem(item);if(ids.has(copy.id)){let n=1;const root=copy.id.slice(0,100);while(ids.has(root+'-import-'+n))n++;copy.id=root+'-import-'+n}ids.add(copy.id);keys.add(signature(copy));result.push(copy);added++}return {items:result,added}}
 function selectVault(items,{type='All',query='',sort='Newest',favorites=false}={}){const q=query.trim().toLowerCase();let out=items.filter(i=>(type==='All'||i.type===type)&&(!favorites||i.favorite)&&(!q||(i.title+' '+i.body+' '+i.type).toLowerCase().includes(q)));return out.sort(sort==='Alphabetical'?(a,b)=>a.title.localeCompare(b.title):sort==='Oldest'?(a,b)=>Date.parse(a.date)-Date.parse(b.date):(a,b)=>Date.parse(b.date)-Date.parse(a.date))}
-return {types,shapes,chooseConcepts,themeEvidence,eligibleMusic,musicRelevance,selectMusic,catalogQueries,catalogKey,catalogCandidates,formationPoints,dancerLabels,formationData,interpolateFrames,setFrame,validItem,parseVault,mergeVault,selectVault}
+return {types,shapes,chooseConcepts,themeEvidence,eligibleMusic,musicRelevance,selectMusic,catalogRelatedTerms,catalogQueries,catalogKey,catalogCandidates,formationPoints,dancerLabels,formationData,interpolateFrames,setFrame,validItem,parseVault,mergeVault,selectVault}
 });
 

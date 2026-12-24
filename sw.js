@@ -2,16 +2,18 @@
 
 
 
-const CACHE_NAME = 'imagin8-623-v0.3.4';
+const CACHE_NAME = 'imagin8-623-v0.4.0';
 const FILES = [
   './',
   './index.html',
-  './music-library.js?v=034',
+  './music-library.js?v=040',
   './manifest.json',
   './icon.png',
-  './studio.css?v=034',
-  './studio.js?v=034',
-  './studio-engine.js?v=034'
+  './studio.css?v=040',
+  './studio.js?v=040',
+  './studio-engine.js?v=040',
+  './expanded-engine.js?v=040',
+  './expanded-ui.js?v=040'
 ];
 
 
@@ -53,7 +55,12 @@ self.addEventListener('fetch', event => {
   ) return;
 
   event.respondWith(
-    fetch(event.request).catch(() =>
+    fetch(event.request).then(response => {
+      if(response.ok && new URL(event.request.url).pathname.endsWith('/expanded-catalog.json')){
+        event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.put(event.request,response.clone())).catch(()=>{}));
+      }
+      return response;
+    }).catch(() =>
       caches.match(event.request).then(response => {
         if (response) return response;
 
