@@ -21,3 +21,33 @@ The original 235 curated tracks remain intact. The separate expanded discovery e
 - Catalog is downloaded on first Music Finder search and cached on supported browsers. Existing curated/online discovery remains available separately. Research leads are not age, lyric, tempo or mood verified. Instrumental and vocal filters require corresponding metadata labels. Genre-style matches are hints; date-constrained results exclude unknown dates.
 - Rebuild using build-expansion.py and the source metadata ZIP, query JSON, and curated title/artist JSON. Validate with `node test-engine.cjs && node test-expanded.cjs`.
 - No additional subscriptions, credentials, or paid catalog services. Browser/device verification pending until deployment.
+
+## Phase 3 · MusicBrainz song search
+
+Launch the preview from a static HTTP server, then open **Music Finder**
+and choose **Find My Music**. The MusicBrainz section supports title and
+artist prefix searches, with exact matching for queries under three
+characters. Results appear in batches of 20. Era and vocal settings
+limit results when the source has insufficient metadata.
+
+The catalog contains 1,000,000 unique normalized title-and-artist pairs:
+235 curated entries, 116,714 Phase 2 entries, and 883,051 MusicBrainz
+additions. The additions use only recording titles, artist credits and
+MusicBrainz recording IDs from the CC0 canonical metadata snapshot
+`musicbrainz-canonical-dump-20261217-080002`.
+See https://musicbrainz.org/doc/Canonical_MusicBrainz_data for provenance.
+Streaming-service buttons open searches. Verify the exact recording,
+lyrics and suitability before using a selection.
+
+To regenerate the index, export the curated array from
+`window.IMAGIN8MusicLibrary.getTracks()` as JSON. From the repo root,
+pipe the snapshot's `canonical_musicbrainz_data.csv` into
+`python3 build-million.py curated.json new-index`. The script refuses to
+write a catalog below the target and requires a fresh output directory.
+
+## v0.5.1 — Free listening discovery (development preview)
+- Preserves all one million metadata entries and previous source files; adds a separate user-triggered Audius search and a per-result discovery button for MusicBrainz.
+- Audius advertises millions of tracks; this is not an independently verified count of freely playable recordings. Results are candidate links to official Audius track pages. No audio requests, downloads, source scraping, backend, billing, API key or paid plan are implemented.
+- The API metadata is checked for streamability and known access gates. Access can change and not all metadata flags are present; the official platform is responsible for playback and any access limitations. Age and lyric suitability are unverified; Mini/Junior search is blocked for teacher review.
+- References: https://docs.audius.co/api/ ; https://audius.co/ ; https://redirect.audius.co/documents/ApiTerms.pdf .
+- Run node test-listening.cjs along with the existing regression tests. This is not a live release or evidence of one million verified streams.
