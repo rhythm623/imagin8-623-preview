@@ -90,3 +90,11 @@ including 5,883,051 MusicBrainz entries from the same CC0 snapshot.
 The build verifies that all previously published search results are retained
 and confirms that the static site fits within the GitHub Pages size limit.
 Audius discovery continues to provide candidate listening links.
+
+## v0.11.0 · Seven-million-song discovery
+
+The catalog grows to 7,000,000 unique normalized title-and-artist pairs,
+including 6,883,051 MusicBrainz entries from the same CC0 snapshot.
+The search files are compressed with gzip and decoded by the browser
+as needed. GitHub checks that each prior result carries forward and that
+the static site fits the Pages limit. Audius still offers candidate links.
