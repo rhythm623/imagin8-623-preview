@@ -1,4 +1,4 @@
-"""Build the Phase 3 static search index from the CC0 canonical MusicBrainz CSV."""
+"""Build the static search index from the CC0 canonical MusicBrainz CSV."""
 import argparse
 import csv
 import json
@@ -8,7 +8,7 @@ import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
-TARGET = 1_000_000
+TARGET = 2_000_000
 MBID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 PLACEHOLDERS = {"unknown", "untitled", "variousartists", "na", "none"}
 

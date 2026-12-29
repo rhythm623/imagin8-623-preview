@@ -51,3 +51,12 @@ write a catalog below the target and requires a fresh output directory.
 - The API metadata is checked for streamability and known access gates. Access can change and not all metadata flags are present; the official platform is responsible for playback and any access limitations. Age and lyric suitability are unverified; Mini/Junior search is blocked for teacher review.
 - References: https://docs.audius.co/api/ ; https://audius.co/ ; https://redirect.audius.co/documents/ApiTerms.pdf .
 - Run node test-listening.cjs along with the existing regression tests. This is not a live release or evidence of one million verified streams.
+
+## v0.6.0 · Two-million-song discovery
+
+The catalog contains 2,000,000 unique normalized title-and-artist pairs.
+It retains the 235 curated entries and 116,714 Phase 2 entries and grows
+MusicBrainz coverage to 1,883,051 rows using the same CC0 canonical
+snapshot. The release build verifies that every previous MusicBrainz
+search shard retains its existing entries in order. Audius discovery
+continues to return candidate listening links.
