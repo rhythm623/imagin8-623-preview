@@ -28,7 +28,7 @@
   function manifest() {
     if (!manifestPromise) {
       manifestPromise = loadJSON('manifest.json').then(data => {
-        if (data.version !== 1 || data.total !== 2_000_000 ||
+        if (data.version !== 1 || data.total !== 3_000_000 ||
             data.total !== data.baseline + data.musicBrainz || !Array.isArray(data.shards)) {
           throw new Error('Invalid catalog manifest');
         }

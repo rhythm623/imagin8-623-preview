@@ -60,3 +60,10 @@ MusicBrainz coverage to 1,883,051 rows using the same CC0 canonical
 snapshot. The release build verifies that every previous MusicBrainz
 search shard retains its existing entries in order. Audius discovery
 continues to return candidate listening links.
+
+## v0.7.0 · Three-million-song discovery
+
+The catalog grows to 3,000,000 unique normalized title-and-artist pairs,
+including 2,883,051 MusicBrainz entries from the same CC0 snapshot.
+The build verifies that every previously published search result is retained.
+Audius discovery continues to provide candidate listening links.
