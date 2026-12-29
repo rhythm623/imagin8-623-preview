@@ -28,6 +28,10 @@
     return button;
   }
 
+  window.getImagin8LikedSongs = () => picks.map(({ title, artist, links }) => ({
+    title, artist, links: Array.isArray(links) ? links.slice() : [],
+  }));
+
   window.createSongShortlist = function (box, theme) {
     const themeKey = theme.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
     const section = make('section');
@@ -92,8 +96,8 @@
 
     return {
       section,
-      button(title, artist) {
-        const pick = { title, artist };
+      button(title, artist, links = []) {
+        const pick = { title, artist, links };
         const button = makeButton('', () => toggle(pick));
         button.dataset.likeSong = '';
         buttons.set(button, pick);
