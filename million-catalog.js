@@ -22,13 +22,21 @@
   async function loadJSON(path) {
     const response = await fetch(base + path);
     if (!response.ok) throw new Error('Catalog data unavailable');
-    return response.json();
+    if (!path.endsWith('.gz')) return response.json();
+    const bytes = await response.arrayBuffer();
+    const header = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+    // Some hosts decompress HTTP-encoded assets before handing them to fetch.
+    if (header[0] !== 0x1f || header[1] !== 0x8b) {
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+    const decoded = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(decoded).json();
   }
 
   function manifest() {
     if (!manifestPromise) {
       manifestPromise = loadJSON('manifest.json').then(data => {
-        if (data.version !== 1 || data.total !== 6_000_000 ||
+        if (data.version !== 1 || data.total !== 7_000_000 ||
             data.total !== data.baseline + data.musicBrainz || !Array.isArray(data.shards)) {
           throw new Error('Invalid catalog manifest');
         }
@@ -142,7 +150,7 @@
         const data = await manifest();
         const prefix = bucket(query);
         const matches = prefix === cachedShard ? cachedRows :
-          data.shards.has(prefix) ? await loadJSON(prefix + '.json') : [];
+          data.shards.has(prefix) ? await loadJSON(prefix + '.json.gz') : [];
         if (current !== request || !section.isConnected) return;
         showSummary(data);
         cachedShard = prefix;

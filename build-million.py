@@ -1,6 +1,7 @@
 """Build the static search index from the CC0 canonical MusicBrainz CSV."""
 import argparse
 import csv
+import gzip
 import json
 import re
 import sys
@@ -8,7 +9,7 @@ import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
-TARGET = 6_000_000
+TARGET = 7_000_000
 MBID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 PLACEHOLDERS = {"unknown", "untitled", "variousartists", "na", "none"}
 
@@ -67,7 +68,8 @@ def main():
 
     args.output.mkdir()
     for prefix, rows in shards.items():
-        write(args.output / f"{prefix}.json", rows)
+        with gzip.open(args.output / f"{prefix}.json.gz", "wt", encoding="utf-8", compresslevel=5) as shard:
+            json.dump(rows, shard, ensure_ascii=False, separators=(",", ":"))
     write(args.output / "manifest.json", {
         "version": 1,
         "total": len(pairs),
