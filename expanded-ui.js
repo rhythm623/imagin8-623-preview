@@ -6,6 +6,7 @@ function load(){
  if(!catalogPromise)catalogPromise=fetch('./expanded-catalog.json?v=040').then(r=>{if(!r.ok)throw Error('Catalog unavailable');return r.json()}).then(E.validate).catch(e=>{catalogPromise=null;throw e});
  return catalogPromise;
 }
+window.loadImagin8ExpandedCatalog=load;
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function readHistory(){try{const x=JSON.parse(sessionStorage.getItem(historyKey)||'[]');return Array.isArray(x)?x:[]}catch{return []}}
 window.renderExpandedCatalog=function(section,theme,filters,curated,shortlist){
