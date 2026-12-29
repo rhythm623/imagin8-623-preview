@@ -1088,12 +1088,19 @@ function remember(matches){
  shown.push(...matches.map(key));
  try{sessionStorage.setItem(historyKey,JSON.stringify([...new Set([...shown.slice().reverse(),...recent])].slice(0,120)))}catch{}
 }
+const shortlist=window.createSongShortlist(box,theme);
+const searchAgain=element('button','Search Again','primary');
+searchAgain.type='button';
+const searchStatus=element('p');
+searchStatus.setAttribute('role','status');
+shortlist.section.append(searchAgain,searchStatus);
+
 const bulkSection=element('section',undefined,'catalog-discovery expanded-discovery');
 box.append(bulkSection);
-window.renderExpandedCatalog(bulkSection,theme,filters,songs);
+const showMoreExpanded=window.renderExpandedCatalog(bulkSection,theme,filters,songs,shortlist);
 const millionSection=element("section");
 bulkSection.after(millionSection);
-window.renderMillionCatalog(millionSection,filters);
+window.renderMillionCatalog(millionSection,filters,shortlist);
 const groups=categories.map(category=>{
  const section=element('div',undefined,'category');
  section.appendChild(element('h4',category));
@@ -1141,9 +1148,9 @@ matches.forEach(song=>{
 
 
 
-group.list.appendChild(
-createSongCard(song,theme,filters)
-);
+const card=createSongCard(song,theme,filters);
+card.append(shortlist.button(song.title,song.artist));
+group.list.appendChild(card);
 
 });
 
@@ -1158,6 +1165,7 @@ group.list.appendChild(element(
 }
 
 refreshButtons();
+return matches.length;
 
 }
 
@@ -1180,6 +1188,13 @@ addSongs(group,5);
 };
 
 box.appendChild(allMore);
+
+searchAgain.onclick=()=>{
+ const added=groups.reduce((total,group)=>total+addSongs(group,5),0)+showMoreExpanded();
+ searchStatus.textContent=added
+  ? added+' more suggestions added below.'
+  : 'No more suggestions with these filters. Try another genre, mood, or era.';
+};
 
 if(!eligible.length){
 
@@ -1226,7 +1241,7 @@ function showCandidates(){
   for(const [label,url,cls] of [['Apple Music','https://music.apple.com/us/search?term='+q,'apple'],['Spotify','https://open.spotify.com/search/'+q,'spotify']]){
    const a=element('a',label,cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.appendChild(a);
   }
-  card.append(links);list.append(card);found++;
+  card.append(links,shortlist.button(song.title,song.artist));list.append(card);found++;
  }
  return selected.length;
 }
@@ -1977,7 +1992,7 @@ try {
   document.querySelector('footer').innerHTML =
     'IMAGIN8 623<br>'+
     'A PROJECT 623 CREATION<br>'+
-    'v0.14.0 — MusicBrainz Discovery<br>'+
+    'v0.15.0 — MusicBrainz Discovery<br>'+
     libraryStats.total+' Curated Music Records<br>'+
     libraryStats.appleVerified+' Verified Apple Music Links';
 
@@ -2001,9 +2016,10 @@ navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 </script>
 <script src="studio-engine.js?v=040"></script>
-<script src="expanded-ui.js?v=040"></script>
-<script src="million-catalog.js?v=0140"></script>
-<script src="studio.js?v=0140"></script>
+<script src="song-shortlist.js?v=0150"></script>
+<script src="expanded-ui.js?v=0150"></script>
+<script src="million-catalog.js?v=0150"></script>
+<script src="studio.js?v=0150"></script>
 <script src="free-listening.js?v=0140"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@ function load(){
 }
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function readHistory(){try{const x=JSON.parse(sessionStorage.getItem(historyKey)||'[]');return Array.isArray(x)?x:[]}catch{return []}}
-window.renderExpandedCatalog=function(section,theme,filters,curated){
+window.renderExpandedCatalog=function(section,theme,filters,curated,shortlist){
  const title=node('h4','Expanded song discovery');
  const summary=node('p','Loading the expanded song catalog…');
  const warn=node('p','Research leads only: genre and theme are metadata hints, not verified music content, tempo, mood, lyrics or age suitability. Review every exact recording. Mini/Junior and instrumental filters require an instrumental metadata label; vocal-only requires a vocal label. Missing genre or year may limit results.','notice');
@@ -34,10 +34,11 @@ window.renderExpandedCatalog=function(section,theme,filters,curated){
     const link=node('a',label,cls);link.href=url;link.target='_blank';link.rel='noopener noreferrer';links.append(link);
    }
    if(s==='W'&&/^Q\d+$/.test(id)){const link=node('a','Metadata source');link.href='https://www.wikidata.org/wiki/'+id;link.target='_blank';link.rel='noopener noreferrer';links.append(link)}
-   card.append(links);list.append(card);
+   card.append(links,shortlist.button(t,a));list.append(card);
   }
   try{sessionStorage.setItem(historyKey,JSON.stringify([...new Set([...batch.map(x=>x.key),...readHistory()])].slice(0,500)))}catch{}
   more.disabled=pos>=items.length;status.textContent=items.length?pos.toLocaleString()+' of '+items.length.toLocaleString()+' available leads shown. Review recordings before use.':'No catalog leads with these filters. Try a title/artist or adjust era, age or vocal preference.';
+  return batch.length;
  }
  async function perform(){
   const seq=++run;go.disabled=true;more.disabled=true;list.replaceChildren();status.textContent='Searching song metadata…';
@@ -51,5 +52,6 @@ window.renderExpandedCatalog=function(section,theme,filters,curated){
   finally{if(seq===run)go.disabled=false}
  }
  more.onclick=page;go.onclick=perform;search.onkeydown=e=>{if(e.key==='Enter')perform()};setTimeout(perform,0);
+ return ()=>more.disabled?0:page();
 };
 })();
