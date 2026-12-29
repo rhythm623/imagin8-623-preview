@@ -22,6 +22,7 @@ function results(rows){
 function searchURL(query,offset=0){const u=new URL(API);u.searchParams.set('query',query);u.searchParams.set('limit',String(PAGE));u.searchParams.set('offset',String(offset));u.searchParams.set('includePurchaseable','false');u.searchParams.set('app_name','IMAGIN8 623');return u.href}
 if(typeof module!=='undefined'&&module.exports)module.exports={canonical,normalize,results,searchURL};
 if(!root?.document)return;
+root.IMAGIN8FreeListening={results};
 const d=root.document;
 const el=(tag,text)=>{const n=d.createElement(tag);if(text!==undefined)n.textContent=text;return n};
 function link(label,url){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
