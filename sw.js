@@ -2,15 +2,16 @@
 
 
 
-const CACHE_NAME = 'imagin8-623-v0.15.0';
+const CACHE_NAME = 'imagin8-623-v0.16.0';
 const FILES = [
   './',
   './index.html',
   './music-library.js?v=040',
+  './hip-hop-picks.js?v=0160',
   './manifest.json',
   './icon.png',
   './studio.css?v=040',
-  './studio.js?v=0150',
+  './studio.js?v=0160',
   './studio-engine.js?v=040',
   './expanded-engine.js?v=040',
   './song-shortlist.js?v=0150',
