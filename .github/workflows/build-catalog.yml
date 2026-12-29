@@ -1,0 +1,63 @@
+name: Build IMAGIN8 catalog
+on:
+  push:
+    branches: [phase-12-ten-million-song-catalog]
+    paths: ['.github/workflows/build-catalog.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify the ten-million-song catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          node test-engine.cjs
+          node test-expanded.cjs
+          node test-listening.cjs
+          node -e "const fs=require('node:fs'),vm=require('node:vm'); const ctx=vm.createContext({window:{},console:{log(){}}}); vm.runInContext(fs.readFileSync('music-library.js','utf8'),ctx); process.stdout.write(JSON.stringify(ctx.window.IMAGIN8MusicLibrary.getTracks()))" > "$RUNNER_TEMP/curated.json"
+          snapshot=musicbrainz-canonical-dump-20261217-080002
+          url="https://data.metabrainz.org/pub/musicbrainz/canonical_data/$snapshot/$snapshot.tar.zst"
+          # The CSV is near the start of the archive. Upstream commands may
+          # terminate early once the importer has read the required rows.
+          mv million-catalog "$RUNNER_TEMP/previous-catalog"
+          set +o pipefail
+          curl --fail --silent --location --max-time 1500 "$url" | zstd -dc | tar -xOf - "$snapshot/canonical/canonical_musicbrainz_data.csv" | python3 build-million.py "$RUNNER_TEMP/curated.json" million-catalog
+          set -o pipefail
+          python3 - <<'PYINDEX'
+          import gzip
+          import json
+          import os
+          from pathlib import Path
+
+          previous = Path(os.environ["RUNNER_TEMP"]) / "previous-catalog"
+          current = Path("million-catalog")
+          old = json.loads((previous / "manifest.json").read_text())
+          new = json.loads((current / "manifest.json").read_text())
+          assert old["total"] == 9_000_000
+          assert new["total"] == 10_000_000
+          assert new["baseline"] == old["baseline"] == 116_949
+          assert new["musicBrainz"] == 9_883_051
+          assert set(old["shards"]).issubset(new["shards"])
+          files = [p for p in Path(".").rglob("*") if p.is_file() and ".git" not in p.parts]
+          size = sum(p.stat().st_size for p in files)
+          assert size < 1_000_000_000, f"Site exceeds the free Pages size limit: {size:,} bytes"
+          assert max(p.stat().st_size for p in files) < 100_000_000
+          print(f"Verified static site size: {size:,} bytes.")
+          for prefix in old["shards"]:
+              name = prefix + ".json.gz"
+              with gzip.open(previous / name, "rt", encoding="utf-8") as shard:
+                  old_rows = json.load(shard)
+              with gzip.open(current / name, "rt", encoding="utf-8") as shard:
+                  new_rows = json.load(shard)
+              assert new_rows[:len(old_rows)] == old_rows, prefix
+          print("Verified 10,000,000 unique records and preserved every previous search result.")
+          PYINDEX
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add million-catalog
+          git commit -m 'Add verified ten-million-song metadata catalog'
+          git push origin "HEAD:$GITHUB_REF"

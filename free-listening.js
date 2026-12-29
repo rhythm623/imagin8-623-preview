@@ -29,7 +29,7 @@ function setup(){
  const anchor=d.getElementById('musicResults');if(!anchor||d.getElementById('freeListening'))return;
  const panel=el('section');panel.id='freeListening';panel.className='panel';panel.setAttribute('aria-labelledby','freeListeningHeading');
  const heading=el('h3','Free Listening · Audius');heading.id='freeListeningHeading';
- const desc=el('p','Discover artist-uploaded music and open the exact track on Audius to listen. Audius reports millions of tracks; the number of free, available recordings has not been independently counted. The separate 9,000,000-song catalog contains metadata, not guaranteed streams.');
+ const desc=el('p','Discover artist-uploaded music and open the exact track on Audius to listen. Audius reports millions of tracks; the number of free, available recordings has not been independently counted. The separate 10,000,000-song catalog contains metadata, not guaranteed streams.');
  const notice=el('p','Internet required. Review every recording for lyrics, age suitability and classroom use. This search feature does not store or download audio.');notice.className='notice';
  const label=el('label','Song, artist or genre');label.htmlFor='freeListeningQuery';
  const input=el('input');input.id='freeListeningQuery';input.type='search';input.maxLength=150;input.placeholder='E.g. instrumental hip hop';
