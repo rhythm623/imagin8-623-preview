@@ -9,7 +9,7 @@ import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
-TARGET = 8_000_000
+TARGET = 9_000_000
 MBID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 PLACEHOLDERS = {"unknown", "untitled", "variousartists", "na", "none"}
 
