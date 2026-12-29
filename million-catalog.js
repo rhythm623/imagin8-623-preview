@@ -61,7 +61,7 @@
     });
   }
 
-  function resultCard([title, artist, id]) {
+  function resultCard([title, artist, id], shortlist) {
     const card = element('article');
     card.className = 'song';
     const name = element('div', artist);
@@ -84,10 +84,11 @@
     listen.type = 'button';
     listen.addEventListener('click', () => window.imagin8FindFree?.(title + ' ' + artist));
     card.append(element('strong', title), name, links, listen);
+    if (shortlist) card.append(shortlist.button(title, artist));
     return card;
   }
 
-  window.renderMillionCatalog = function (section, filters) {
+  window.renderMillionCatalog = function (section, filters, shortlist) {
     section.className = 'catalog-discovery';
     const summary = element('p', 'Checking catalog availability…');
     const hint = element('p', 'Search by the beginning of an artist name or song title. One- and two-character searches require an exact name or title. MusicBrainz results have unclassified years and are metadata leads. Review the exact recording before use.');
@@ -123,7 +124,7 @@
 
     function showPage() {
       const page = rows.slice(offset, offset + pageSize);
-      results.append(...page.map(resultCard));
+      results.append(...page.map(row => resultCard(row, shortlist)));
       offset += page.length;
       more.hidden = offset >= rows.length;
       status.textContent = rows.length ? offset.toLocaleString() + ' of ' + rows.length.toLocaleString() +
