@@ -74,3 +74,11 @@ The catalog grows to 4,000,000 unique normalized title-and-artist pairs,
 including 3,883,051 MusicBrainz entries from the same CC0 snapshot.
 The build verifies that all previously published search results are retained.
 Audius discovery continues to provide candidate listening links.
+
+## v0.9.0 · Five-million-song discovery
+
+The catalog grows to 5,000,000 unique normalized title-and-artist pairs,
+including 4,883,051 MusicBrainz entries from the same CC0 snapshot.
+The build verifies that all previously published search results are retained
+and checks the static site size before publication.
+Audius discovery continues to provide candidate listening links.
