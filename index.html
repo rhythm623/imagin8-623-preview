@@ -773,7 +773,7 @@ field(card,'Theme',theme);
 field(card,'Genre',val('musicGenre'));
 field(card,'Mood',val('musicMood'));
 
-renderMusic(card,theme,getFilters('music'));
+renderMusic(card,theme,getFilters('music'),{browseCatalog:true});
 
 results.appendChild(card);
 results.scrollIntoView({behavior:'smooth'});
@@ -1059,7 +1059,7 @@ return card;
 
 // UPGRADED MUSIC RECOMMENDATION ENGINE
 
-renderMusic=function(parent,theme,filters){
+renderMusic=function(parent,theme,filters,{browseCatalog=false}={}){
 
 const box=element('div',undefined,'musicBox');
 
@@ -1095,6 +1095,7 @@ searchAgain.type='button';
 const searchStatus=element('p');
 searchStatus.setAttribute('role','status');
 shortlist.section.append(searchAgain,searchStatus);
+if(browseCatalog)box.append(window.renderImagin8GenreBrowser(filters,shortlist));
 
 const bulkSection=element('section',undefined,'catalog-discovery expanded-discovery');
 box.append(bulkSection);
@@ -1993,7 +1994,7 @@ try {
   document.querySelector('footer').innerHTML =
     'IMAGIN8 623<br>'+
     'A PROJECT 623 CREATION<br>'+
-    'v0.16.0 — MusicBrainz Discovery<br>'+
+    'v0.17.0 — MusicBrainz Discovery<br>'+
     libraryStats.total+' Curated Music Records<br>'+
     libraryStats.appleVerified+' Verified Apple Music Links';
 
@@ -2018,9 +2019,10 @@ navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 <script src="studio-engine.js?v=040"></script>
 <script src="song-shortlist.js?v=0150"></script>
-<script src="expanded-ui.js?v=0150"></script>
+<script src="expanded-ui.js?v=0170"></script>
+<script src="genre-browser.js?v=0170"></script>
 <script src="million-catalog.js?v=0150"></script>
-<script src="studio.js?v=0160"></script>
+<script src="studio.js?v=0170"></script>
 <script src="free-listening.js?v=0140"></script>
 </body>
 </html>
