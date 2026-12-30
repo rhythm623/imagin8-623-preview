@@ -719,8 +719,11 @@ parent.appendChild(box);
 }
 
 function generate(){
-const chosen=window.IMAGIN8Studio ? window.IMAGIN8Studio.chooseConcepts(ideas,val('direction'),val('mood'),val('mode'),window.imagin8SeenThemes || new Set()) : shuffle(ideas);
-if(window.IMAGIN8Studio){window.imagin8SeenThemes=window.imagin8SeenThemes||new Set();chosen.forEach(idea=>window.imagin8SeenThemes.add(idea[0]));if(window.imagin8SeenThemes.size>=ideas.length)window.imagin8SeenThemes.clear();}
+const studio=window.IMAGIN8Studio;
+window.imagin8RecentConcepts ||= new Set();
+const chosen=studio?.generateConcepts ? studio.generateConcepts({
+ direction:val('direction'), mood:val('mood'), mode:val('mode'), size:val('size')
+},window.imagin8RecentConcepts) : shuffle(ideas);
 const results=$('results');
 const filters=getFilters('theme');
 
@@ -729,7 +732,7 @@ results.replaceChildren();
 results.appendChild(element('h2','Your Creative Concepts'));
 
 results.appendChild(element('p',
-'Template-based inspiration. Adapt each concept to your dancers and requirements.'));
+'Generate again for a fresh mix of story, movement, staging, and costume ideas.'));
 
 chosen.slice(0,3).forEach((idea,i)=>{
 const card=element('article',undefined,'result');
@@ -744,7 +747,7 @@ const fields=[
 ['Movement Inspiration',idea[3]],
 ['Costume Palette',idea[4]],
 ['Opening and Ending',idea[5]],
-['Staging',val('size')==='Solo'?'Explore contrasting stage zones':'Explore unison, canon and contrasting formations'],
+['Staging',idea[7]||(val('size')==='Solo'?'Explore contrasting stage zones':'Explore unison, canon and contrasting formations')],
 ['Routine',val('age')+' • '+val('size')+' • '+val('purpose')],
 ['Creative Mode',val('mode')],
 ['Production Notes',val('skill')+' • '+val('budget')+' budget • '+val('duration')+' • '+val('props')+' • '+val('originality')],
@@ -2011,7 +2014,7 @@ try {
   document.querySelector('footer').innerHTML =
     'IMAGIN8 623<br>'+
     'A PROJECT 623 CREATION<br>'+
-    'v0.23.2 — MusicBrainz Discovery<br>'+
+    'v0.24.0 — MusicBrainz Discovery<br>'+
     libraryStats.total+' Curated Music Records<br>'+
     libraryStats.appleVerified+' Verified Apple Music Links';
 
@@ -2034,7 +2037,7 @@ if('serviceWorker' in navigator){
 navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 </script>
-<script src="studio-engine.js?v=040"></script>
+<script src="studio-engine.js?v=0240"></script>
 <script src="song-shortlist.js?v=0200"></script>
 <script src="expanded-ui.js?v=0170"></script>
 <script src="genre-browser.js?v=0210"></script>

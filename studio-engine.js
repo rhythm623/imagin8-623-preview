@@ -10,6 +10,109 @@ function chooseConcepts(ideas,direction,mood,mode,seen,random=Math.random){
  scored.sort((a,b)=>b.score-a.score);
  return scored.slice(0,Math.min(3,ideas.length)).map(a=>a.idea);
 }
+const conceptPremises=[
+ ['A Place to Belong','an outsider turns a borrowed space into a place of their own','identity belonging friendship'],
+ ['First Light','a reluctant leader steps forward when everyone else hesitates','courage leadership hope'],
+ ['The Unsent Letter','a message left unfinished becomes a conversation through movement','memory longing connection'],
+ ['Borrowed Courage','one small act of bravery spreads from person to person','courage community strength'],
+ ['After the Storm','a group rebuilds a familiar ritual after a sudden change','nature resilience renewal'],
+ ['Rules in Reverse','a performer tests the rules until the whole group rewrites them','rebellion freedom power'],
+ ['The Wrong Turn','an unexpected detour becomes the reason the journey matters','travel adventure discovery'],
+ ['The Space Between','a pair learns to stay connected while moving in different directions','friendship distance love'],
+ ['Small Wonders','a familiar object changes meaning each time it passes to someone new','wonder imagination curiosity'],
+ ['Almost Home','a traveler recognizes home in an unexpected gesture','memory goodbye belonging'],
+ ['A Different Beat','a dancer with a different rhythm draws others into a new pattern','identity groove teamwork hip hop'],
+ ['Open Hands','a character gives up control and discovers what others can contribute','trust teamwork growth'],
+ ['The Last Ticket','rivals must decide whether to share one remaining chance','ambition struggle generosity'],
+ ['Weather Inside','a calm exterior gives way to an entirely different emotional landscape','storm anger healing'],
+ ['Parallel Lines','two stories unfold side by side until they finally intersect','time partnership connection'],
+ ['The Keepsake','a single gesture holds a memory that changes with each retelling','nostalgia memory love'],
+ ['Missing Piece','the group makes room for someone whose absence changed everything','loss grief healing'],
+ ['The Quiet Spark','a private idea gathers energy until it fills the room','hope creativity joy'],
+ ['Beyond the Signal','a mistimed signal sends everyone in a different direction','technology time suspense'],
+ ['New Footprints','a return to a familiar place reveals how much the traveler has changed','journey change transformation'],
+ ['The Unexpected Guest','a newcomer disrupts a perfectly rehearsed celebration','playful joy surprise comedy'],
+ ['Out of the Shadows','a rumor grows until someone interrupts it with a simple truth','mystery secrets darkness'],
+ ['Hold the Line','a group faces the moment when persistence must become adaptation','determination strength struggle'],
+ ['One Last Round','a familiar contest ends with a celebration of the shared effort','victory joy celebration'],
+];
+const conceptSettings=[
+ ['at the Station','a station just before the last departure'],
+ ['in the Archives','an archive full of half-remembered stories'],
+ ['on the Rooftop','an open rooftop with a changing view'],
+ ['at the Crossing','a crossing where paths repeatedly converge'],
+ ['in the Courtyard','a courtyard between public and private spaces'],
+ ['at the Waterline','a shoreline that changes with every wave'],
+ ['in the Workshop','a workshop full of experiments in progress'],
+ ['Under the Lanterns','a gathering lit by rows of lanterns'],
+ ['in the Observatory','an observatory waiting for the sky to clear'],
+ ['at the Night Market','a night market after the stalls start closing'],
+ ['in the Empty Theater','an empty theater between performances'],
+ ['on the Footbridge','a footbridge connecting two very different places'],
+];
+const conceptArcs=[
+ ['Open in stillness; finish with a deliberate step into the light.','sparse opening with a gradual build','dramatic hope'],
+ ['Open with one repeated gesture; finish with its meaning reversed.','a clear pulse with room for a sharp change','playful surprise'],
+ ['Open in motion; finish by suspending the final impulse.','an urgent rhythm that drops to a quiet ending','intense suspense'],
+ ['Open facing away; finish by meeting the audience directly.','restrained layers that bloom into an open texture','emotional strength'],
+ ['Open with a sudden accent; finish by returning to the same position at half speed.','strong accents with a spacious breakdown','powerful dramatic'],
+ ['Open with a small reach; finish with that reach filling the stage.','warm tones with an expanding dynamic range','uplifting hope'],
+ ['Open with a deliberate stumble; finish by turning it into the signature phrase.','syncopated accents with a buoyant pocket','playful energetic'],
+ ['Open with movement close to the body; end on an unfinished gesture.','a restrained pulse with an unresolved ending','mysterious suspense'],
+];
+const conceptMovement=[
+ 'Trade grounded weight shifts for sudden reaches',
+ 'Build a phrase from rebounds and clean pauses',
+ 'Repeat a gesture through three different levels',
+ 'Let a turn interrupt the phrase, then restart from a new facing',
+ 'Alternate sustained balance with quick changes of direction',
+ 'Layer footwork under a steady upper-body motif',
+ 'Use angular shapes that gradually soften',
+ 'Expand small hand gestures into full-body pathways',
+ 'Give each traveling phrase a clear stop and restart',
+ 'Build a call and response between two contrasting phrases',
+];
+const conceptPalettes=[
+ 'Copper and navy','Pearl and plum','Sage and charcoal','Ivory and rust',
+ 'Cobalt and silver','Amber and black','Mint and midnight blue','Crimson and sand',
+ 'Teal and cream','Ochre and violet','Rose and slate','Forest green and gold',
+];
+const conceptStaging=[
+ ['Travel from a corner into center stage.','Split into diagonal lanes that converge at center.'],
+ ['Trace a curved pathway with a pause at each end.','Pass movement around a circle in canon.'],
+ ['Use a near point and a far point as recurring destinations.','Build two clusters that exchange positions.'],
+ ['Let each change in facing expose a new side of the motif.','Shift from staggered rows to a shared facing in unison.'],
+];
+
+function generateConcepts({direction,mood,mode,size},recent,random=Math.random){
+ const keywords=tokens(direction);
+ const moodWords=tokens(mood);
+ const pick=options=>options[Math.floor(random()*options.length)];
+ const relevance=(words,query)=>[...tokens(words)].filter(word=>word.length>2&&query.has(word)).length;
+ const premises=conceptPremises.map(premise=>({
+  premise, score:random()*2+(mode==='Surprise Me'?0:relevance(premise.join(' '),keywords)),
+ })).sort((a,b)=>b.score-a.score);
+ const chooseArc=()=>mode==='Surprise Me'?pick(conceptArcs):
+  conceptArcs.map(arc=>({arc,score:random()+relevance(arc[2],moodWords)})).sort((a,b)=>b.score-a.score)[0].arc;
+ const concepts=premises.slice(0,3).map(({premise:[name,story,tags]})=>{
+  let idea,key;
+  for(let attempt=0;attempt<24;attempt++){
+   const [suffix,setting]=pick(conceptSettings);
+   const [arc,music]=chooseArc();
+   const movement=pick(conceptMovement);
+   const palette=pick(conceptPalettes);
+   const staging=pick(conceptStaging)[size==='Solo'?0:1];
+   idea=[name+' '+suffix,'In '+setting+', '+story+'.',music,movement+'.',palette,arc,tags,staging];
+   key=idea.join('|');
+   if(!recent.has(key))break;
+  }
+  recent.add(key);
+  return idea;
+ });
+ while(recent.size>300)recent.delete(recent.values().next().value);
+ return concepts;
+}
+
 // Music discovery uses editorial metadata only (never audio or lyrics).
 const themeFamilies=[
  ['resilience','overcome','overcoming','survive','rebuild','recovery','persevere','rising','rise','comeback','healing','adversity'],
@@ -140,6 +243,6 @@ function parseVault(raw){let items=JSON.parse(raw);if(!Array.isArray(items)||ite
 function signature(i){return [i.type,i.title,i.body].join('\u0000')}
 function mergeVault(existing,incoming){const result=existing.map(cleanItem),ids=new Set(result.map(i=>i.id)),keys=new Set(result.map(signature));let added=0;for(const item of incoming){if(keys.has(signature(item)))continue;const copy=cleanItem(item);if(ids.has(copy.id)){let n=1;const root=copy.id.slice(0,100);while(ids.has(root+'-import-'+n))n++;copy.id=root+'-import-'+n}ids.add(copy.id);keys.add(signature(copy));result.push(copy);added++}return {items:result,added}}
 function selectVault(items,{type='All',query='',sort='Newest',favorites=false}={}){const q=query.trim().toLowerCase();let out=items.filter(i=>(type==='All'||i.type===type)&&(!favorites||i.favorite)&&(!q||(i.title+' '+i.body+' '+i.type).toLowerCase().includes(q)));return out.sort(sort==='Alphabetical'?(a,b)=>a.title.localeCompare(b.title):sort==='Oldest'?(a,b)=>Date.parse(a.date)-Date.parse(b.date):(a,b)=>Date.parse(b.date)-Date.parse(a.date))}
-return {types,shapes,chooseConcepts,themeEvidence,eligibleMusic,musicRelevance,selectMusic,catalogRelatedTerms,catalogQueries,catalogKey,catalogCandidates,formationPoints,dancerLabels,formationData,interpolateFrames,setFrame,validItem,parseVault,mergeVault,selectVault}
+return {types,shapes,chooseConcepts,generateConcepts,themeEvidence,eligibleMusic,musicRelevance,selectMusic,catalogRelatedTerms,catalogQueries,catalogKey,catalogCandidates,formationPoints,dancerLabels,formationData,interpolateFrames,setFrame,validItem,parseVault,mergeVault,selectVault}
 });
 
