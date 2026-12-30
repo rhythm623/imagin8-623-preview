@@ -7,7 +7,7 @@ import sys
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
-from xml.etree.ElementTree import iterparse
+from xml.etree.ElementTree import fromstring
 
 
 def normalize(value):
@@ -38,15 +38,23 @@ def artist_credit(node):
 
 
 def tracks_from_releases(stream):
-    events = iter(iterparse(stream, events=("start", "end")))
-    _, root = next(events)
-    if root.tag != "releases":
+    # The snapshot uses a single releases root and literal release delimiters.
+    # Split bounded chunks and parse only the releases carrying the genre tag.
+    delimiter = b"</release>"
+    buffer = stream.read(1024 * 1024)
+    if b"<releases>" not in buffer[:1024]:
         raise ValueError("Expected Discogs releases XML")
-    for event, release in events:
-        if event != "end" or release.tag != "release":
-            continue
-        try:
-            if release.get("status", "accepted").lower() != "accepted" or release.findtext("./genres/genre[.='Hip Hop']") is None:
+    while buffer:
+        parts = buffer.split(delimiter)
+        buffer = parts.pop()
+        for part in parts:
+            if b"<genre>Hip Hop</genre>" not in part:
+                continue
+            start = part.find(b"<release ")
+            if start < 0:
+                raise ValueError("Malformed Discogs release boundary")
+            release = fromstring(part[start:] + delimiter)
+            if release.get("status", "accepted").lower() != "accepted":
                 continue
             release_id = int(release.attrib["id"])
             artist = artist_credit(release)
@@ -57,8 +65,12 @@ def tracks_from_releases(stream):
                 credit = artist_credit(track) or artist
                 if track.findtext("position") and title and credit:
                     yield [title, credit, release_id, year]
-        finally:
-            root.clear()
+        chunk = stream.read(1024 * 1024)
+        if not chunk:
+            if buffer.strip() != b"</releases>":
+                raise ValueError("Discogs export ended before the root closed")
+            return
+        buffer += chunk
 
 
 def main():

@@ -1,0 +1,38 @@
+name: Verify and install Discogs search index
+on:
+  push:
+    branches: [discogs-hip-hop-catalog]
+    paths: ['.github/workflows/install-discogs.yml']
+permissions:
+  contents: write
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore and independently deduplicate the transferred metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .discogs-transfer/part-* > "$RUNNER_TEMP/catalog.xz"
+          digest="$(cat .discogs-transfer/sha256)"
+          echo "$digest  $RUNNER_TEMP/catalog.xz" | sha256sum -c -
+          python3 restore-index.py "$RUNNER_TEMP/catalog.xz" discogs-hip-hop
+          git rm -r .discogs-transfer
+          python3 - <<'PY'
+          from pathlib import Path
+          files = [p for p in Path('.').rglob('*') if p.is_file() and '.git' not in p.parts]
+          size = sum(file.stat().st_size for file in files)
+          print(f"Static site bytes: {size:,}")
+          assert size < 1_000_000_000
+          assert max(file.stat().st_size for file in files) < 100_000_000
+          PY
+          node test-engine.cjs
+          node test-expanded.cjs
+          node test-listening.cjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add discogs-hip-hop
+          git commit -m 'Install independently verified Discogs search index'
+          git push origin "HEAD:$GITHUB_REF"
