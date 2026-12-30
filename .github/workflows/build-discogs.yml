@@ -1,0 +1,48 @@
+name: Count and index Discogs Hip Hop tracks
+on:
+  push:
+    branches: [discogs-hip-hop-catalog]
+    paths: ['.github/workflows/build-discogs.yml']
+permissions:
+  contents: write
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stream, count and deduplicate the official Discogs metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          snapshot=20261201
+          url="https://data.discogs.com/?download=data%2F2026%2Fdiscogs_${snapshot}_releases.xml.gz"
+          curl --fail --silent --show-error --location --max-time 19500 "$url" \
+            | gzip -dc \
+            | python3 build-discogs-hip-hop.py expanded-catalog.json discogs-hip-hop --snapshot "$snapshot"
+      - name: Verify release size and search index
+        run: |
+          python3 - <<'PY'
+          import gzip
+          import json
+          from pathlib import Path
+          root = Path("discogs-hip-hop")
+          manifest = json.loads((root / "manifest.json").read_text())
+          assert manifest["total"] == manifest["existingHipHop"] + manifest["additional"]
+          assert manifest["discogsTracks"] == manifest["additional"] + manifest["overlap"]
+          shards = manifest["shards"]
+          assert len(list(root.glob("*.json.gz"))) == len(shards)
+          for name in shards[::max(1,len(shards)//30)]:
+              with gzip.open(root / (name + ".json.gz"),"rt",encoding="utf-8") as file:
+                  assert all(len(row) == 4 and row[0] and row[1] and row[2] > 0 for row in json.load(file))
+          files = [p for p in Path(".").rglob("*") if p.is_file() and ".git" not in p.parts]
+          size = sum(p.stat().st_size for p in files)
+          print("Verified total site bytes:", size)
+          assert size < 1_000_000_000, f"Site exceeds the free Pages size limit: {size:,} bytes"
+          assert max(p.stat().st_size for p in files) < 100_000_000
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add discogs-hip-hop
+          git commit -m 'Add counted and deduplicated Discogs Hip Hop index'
+          git push origin "HEAD:$GITHUB_REF"
