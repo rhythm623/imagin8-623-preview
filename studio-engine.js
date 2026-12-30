@@ -35,20 +35,102 @@ const conceptPremises=[
  ['Out of the Shadows','a rumor grows until someone interrupts it with a simple truth','mystery secrets darkness'],
  ['Hold the Line','a group faces the moment when persistence must become adaptation','determination strength struggle'],
  ['One Last Round','a familiar contest ends with a celebration of the shared effort','victory joy celebration'],
-];
-const conceptSettings=[
- ['at the Station','a station just before the last departure'],
- ['in the Archives','an archive full of half-remembered stories'],
- ['on the Rooftop','an open rooftop with a changing view'],
- ['at the Crossing','a crossing where paths repeatedly converge'],
- ['in the Courtyard','a courtyard between public and private spaces'],
- ['at the Waterline','a shoreline that changes with every wave'],
- ['in the Workshop','a workshop full of experiments in progress'],
- ['Under the Lanterns','a gathering lit by rows of lanterns'],
- ['in the Observatory','an observatory waiting for the sky to clear'],
- ['at the Night Market','a night market after the stalls start closing'],
- ['in the Empty Theater','an empty theater between performances'],
- ['on the Footbridge','a footbridge connecting two very different places'],
+ ['The Elevator Skips Thirteen','the passengers discover an unlisted floor that only appears when they all press different buttons','mystery suspense surprise'],
+ ['Instructions for a Kite','a builder follows a set of directions until the wind teaches a better way','nature freedom playful'],
+ ['Museum of Ordinary Things','discarded objects compete for the last display case, until their owners return to tell the stories','memory humor belonging'],
+ ['The River Changes Its Mind','neighbors redraw the lines between their homes after the river cuts a new channel','nature change community'],
+ ['Secondhand Shoes','each person who tries on a pair of shoes adds a step to its growing dance','identity memory playful'],
+ ['Blueprint for a Treehouse','competing designs become one workable plan when the builders start trading pieces','teamwork growth ambition'],
+ ['Three Minutes to Midnight','party guests race to finish a ritual as their clocks tick at different speeds','time suspense celebration'],
+ ['The Choir of Broken Bells','bells that cannot ring a clean note discover a rhythm together','teamwork music resilience'],
+ ['A Door That Opens Inward','a gatekeeper repeatedly pushes against a door that opens only when they step back','patience discovery change'],
+ ['Breakfast at Closing Time','two workers with opposite schedules invent a ritual during the brief moment their shifts overlap','friendship time tenderness'],
+ ['The Empty Parade','a child follows the chalk route of a canceled parade and starts one with whoever happens to be there','joy community courage'],
+ ['A Garden Without Fences','two gardeners trace the spread of a vine they each thought belonged only to them','nature generosity connection'],
+ ['The Mapmaker’s Error','a cartographer visits the place they accidentally left blank and finds a thriving town','discovery travel wonder'],
+ ['The Seamstress and the Wind','a costume maker turns loose cloth into a design by following how it actually moves','creativity nature adaptation'],
+ ['Off the Assembly Line','a factory worker interrupts a repetitive sequence to rescue a single imperfect object','identity rebellion courage'],
+ ['The Lost-and-Found Orchestra','strangers retrieving their missing belongings discover the objects make a rhythm when handled together','music community surprise'],
+ ['A Pocket Full of Sand','a traveler tries to carry an entire beach home, then builds a tiny version from what remains','memory nature acceptance'],
+ ['The Mirror Is Late','a reflection begins to lag behind and eventually shows the choice its owner avoided','identity mystery reflection'],
+ ['The Bell That Rang Twice','residents trained to move on one signal negotiate what to do when a second bell interrupts it','time tension teamwork'],
+ ['Paper Giants','a group builds towering figures that collapse in the rain, then starts working at human scale','ambition nature resilience'],
+ ['The Same Train Tomorrow','two commuters finally break the routine that keeps them from noticing one another','connection time courage'],
+ ['When the Power Went Out','a household trapped in separate routines finds a shared pulse during a blackout','family community rhythm'],
+ ['A Crack in the Ice','skaters guide a frightened newcomer away from thinning ice by passing signals along the ice edge','trust nature courage'],
+ ['The Night Shift at the Aquarium','a cleaner starts copying a fish’s movement and discovers a slowly changing pattern among the tanks','nature wonder curiosity'],
+ ['An Audience of One','a performer prepares for a crowd and discovers what changes when just one person comes','connection vulnerability resilience'],
+ ['The Domino Repair Crew','builders race beside a falling line of dominoes, trying to divert its path before it reaches a fragile model','teamwork suspense playful'],
+ ['Applause Before the Show','a performer hears applause during rehearsal and has to rediscover the difference between practice and performance','ambition pressure identity'],
+ ['The Orchard in Winter','workers facing a barren season take turns preserving one small task that prepares the orchard for spring','nature patience hope'],
+ ['A Parade of Shadows','shadows refuse to follow their owners and start improvising their own procession','mystery identity playful'],
+ ['The Silent Auction','bidders compete for an object nobody can name, making their intentions known through gestures','humor tension identity'],
+ ['The Tide Takes the Stage','performers move their stage piece by piece as the tide washes away their original marks','nature teamwork adaptation'],
+ ['One Chair Too Few','a family insists on fitting a new guest at the table and changes the shape of the gathering to make it happen','belonging family generosity'],
+ ['The Envelope with No Address','a courier follows clues from the contents of an envelope to reunite it with its intended recipient','mystery travel connection'],
+ ['Rope Bridge Etiquette','two parties meet halfway across a narrow bridge and invent a way to pass without turning back','teamwork tension trust'],
+ ['The Room Above the Bakery','an upstairs tenant learns the rhythm of the bakers below and answers it by tapping on the floor','music friendship routine'],
+ ['The Luggage Carousel','travelers keep claiming the wrong suitcase until they realize the contents tell them where each owner is going','travel surprise connection'],
+ ['Salt and Sugar','two competing cooks discover their accidentally swapped ingredients make a dish worth serving','humor rivalry creativity'],
+ ['A Library After Closing','a librarian sorting returned books discovers that the slips inside connect readers who have never met','connection memory mystery'],
+ ['A Promise to the Moon','every member of a group undertakes a different dusk ritual to stay connected after they move apart','friendship longing time'],
+ ['The Chalk Line','children disagree over where a game ends until the wind erases the border','freedom community playful'],
+ ['Rain on the Windowsill','a person counting raindrops loses track, then lets the irregular rhythm lead the rest of the dance','nature music release'],
+ ['Company of Crows','a gardener tries to outwit a flock that begins returning objects instead of stealing them','nature humor surprise'],
+ ['A Calendar Out of Order','a household jumps between favorite dates before deciding what to do with an ordinary day','time nostalgia joy'],
+ ['Crosswind','relay runners adapt their handoffs as the wind pushes each runner off a straight route','teamwork sport adaptation'],
+ ['The Lantern Keeper’s Holiday','a village improvises its evening signals when the person responsible for lighting them leaves for a day','community leadership teamwork'],
+ ['The Painter’s Last Color','a painter with one color left discovers how texture and pressure can make it look different','creativity resilience wonder'],
+ ['Dress Rehearsal for Goodbye','friends rehearse different ways to part and arrive at a farewell small enough to feel honest','friendship goodbye grief'],
+ ['The Footprints Face Backward','a tracker follows signs that point in the wrong direction and finds a playful trail-maker','mystery travel curiosity'],
+ ['Spare Parts','a repair crew builds an unexpected tool from parts that never belonged to the same machine','technology creativity teamwork'],
+ ['The Bench by the Bus Stop','a commuter gives up a coveted seat and starts a chain of small exchanges along the route','generosity community kindness'],
+ ['The Day the Clock Lost a Hand','workers deprived of the minute hand invent physical signals to keep their schedule','time teamwork humor'],
+ ['The Third Window','an apartment resident tracks a flickering light across the street until it turns into a conversation','connection mystery curiosity'],
+ ['Under the Finish Tape','the fastest runner ducks under the tape to help someone else cross it first','sport generosity courage'],
+ ['A Snow Globe Without Snow','a collector opens a faulty keepsake and sets its tiny figures loose in an ordinary room','wonder freedom curiosity'],
+ ['The Pocket Compass','a traveler discovers the needle points toward the person they have been avoiding','mystery courage connection'],
+ ['The Dance of the Traffic Cones','road workers repeatedly reorganize a crossing as people find new ways around the barriers','humor rhythm teamwork'],
+ ['An Echo with Something to Say','a voice bouncing back from a canyon returns one phrase that its speaker never said','mystery identity surprise'],
+ ['Nine Lives of a Grand Piano','a piano moves through a succession of homes, picking up a new movement signature from each owner','music memory community'],
+ ['The Umbrella Exchange','people at a bus shelter rearrange their umbrellas to keep someone with empty hands dry','kindness nature connection'],
+ ['The Apprentice’s Shortcut','an apprentice takes a shortcut that fails, then uses something learned along the detour to solve the original problem','growth struggle ambition'],
+ ['Picture Day','students systematically abandon their practiced poses as the camera catches them interacting naturally','identity playfulness freedom'],
+ ['A Table for the Missing','a group keeps a place at dinner while deciding which of an absent friend’s traditions to carry forward','memory loss community'],
+ ['What the Lighthouse Saw','a keeper tracks vessels by their movements and intervenes when one starts signaling an unfamiliar pattern','nature courage suspense'],
+ ['The Bridge Made of Voices','a group in darkness uses spoken cues to lay a path across a room one step at a time','trust teamwork suspense'],
+ ['The Half-Finished Mural','artists disagree on how to complete a wall until they discover the empty patch changes with the light','creativity teamwork wonder'],
+ ['The Last Page Is Blank','readers arrive at the same unfinished ending and each acts out a different conclusion','imagination freedom surprise'],
+ ['The Borrowed Jacket','a performer wearing an oversized jacket tries on the confidence of the person who lent it','identity confidence courage'],
+ ['Nine Ways to Say Stay','a group attempts to persuade a departing friend through gestures that mean something different to each of them','friendship longing connection'],
+ ['The House That Kept Moving','a young person changes homes repeatedly and develops a small routine that makes each new room familiar','belonging resilience change'],
+ ['Fugue for a Bicycle','riders repeat the same turn along different routes, timing their intersections without stopping','music travel rhythm'],
+ ['The Checkered Flag','teams treat an unexpected redirection of the race as permission to cooperate rather than compete','sport teamwork ambition'],
+ ['Letters from Tomorrow','a group finds messages predicting mistakes they are about to make and debates whether to follow the advice','time mystery choice'],
+ ['The Floor Is a Map','a family’s floor plan becomes a record of the ways they avoid and eventually reconnect with one another','family connection memory'],
+ ['Someone Left the Gate Open','animals accustomed to a precise daily route investigate the open gate before deciding how far to wander','nature freedom curiosity'],
+ ['Ceremony for a Fallen Trophy','former rivals return to honor a prize that broke and compare what the competition meant to them','memory rivalry sports'],
+ ['The Color That Got Away','an artist follows a misplaced wash of pigment as it crosses surfaces and alters everything it touches','creativity wonder change'],
+ ['Before the First Snowfall','neighbors try to finish the last outdoor chore of the year while the first flakes subtly disrupt their plan','season teamwork patience'],
+ ['The Cracked Record','a record repeats one fragment until listeners add a response that carries them past the loop','music repetition creativity'],
+ ['The First Person to Sit','everyone remains standing out of politeness until one person gives the whole room permission to settle','humor courage community'],
+ ['Two Keys for One Lock','two people holding different clues solve a lock neither could open alone','mystery teamwork trust'],
+ ['A Puddle of Stars','a child traces reflected stars across puddles before traffic breaks the pattern and leaves a new route','nature wonder discovery'],
+ ['The Final Move Is Yours','a choreographer hands over the ending and watches the cast settle on a surprising final image','creativity leadership teamwork'],
+ ['The Town That Whispered','a town loses its loudspeaker and residents pass an important message along with tiny gestures','community rhythm suspense'],
+ ['The Tailor’s Measuring Tape','customers comparing lengths realize the tailor has been measuring what they need to move freely','identity freedom curiosity'],
+ ['The River Under the Street','a cyclist follows storm drains to uncover a hidden waterway beneath a familiar route','nature discovery travel'],
+ ['Last Stop for the Ice Cream Truck','children have seconds to settle a disagreement over how to spend their pooled savings','playful generosity tension'],
+ ['Three Boats, One Lantern','three crews navigating in fog share the only visible light without losing their separate routes','nature teamwork trust'],
+ ['A Seat at the Rehearsal','someone invited only to watch becomes the person who spots the missing transition','belonging teamwork surprise'],
+ ['A Staircase with Missing Steps','work crews build alternatives instead of forcing everyone to climb the same broken staircase','accessibility resilience creativity'],
+ ['The Orchestra Tunes Up','individual tuning phrases begin aligning before anyone realizes the performance has started','music teamwork discovery'],
+ ['The Builder Who Hated Blueprints','a builder who works by instinct learns to leave directions so someone else can finish their project','leadership trust creativity'],
+ ['The Empty Birdcage','a household argues about where a vanished bird went, then finds the trail of treats it left behind','mystery nature humor'],
+ ['A Train of Paper Boats','children send tiny boats through separate gutters until two streams combine into a single current','nature teamwork curiosity'],
+ ['The Game with No Score','players continue a game after the scoreboard breaks and redefine what makes it worth playing','sport joy identity'],
+ ['The Archivist of Sounds','an archivist maps a neighborhood by its sounds and notices a beloved signal has disappeared','music memory community'],
+ ['The Night Before the Move','a family packs the last boxes and takes turns reenacting moments in the rooms they leave behind','family memory change'],
 ];
 const conceptArcs=[
  ['Open in stillness; finish with a deliberate step into the light.','sparse opening with a gradual build','dramatic hope'],
@@ -94,22 +176,24 @@ function generateConcepts({direction,mood,mode,size},recent,random=Math.random){
  })).sort((a,b)=>b.score-a.score);
  const chooseArc=()=>mode==='Surprise Me'?pick(conceptArcs):
   conceptArcs.map(arc=>({arc,score:random()+relevance(arc[2],moodWords)})).sort((a,b)=>b.score-a.score)[0].arc;
- const concepts=premises.slice(0,3).map(({premise:[name,story,tags]})=>{
-  let idea,key;
-  for(let attempt=0;attempt<24;attempt++){
-   const [suffix,setting]=pick(conceptSettings);
-   const [arc,music]=chooseArc();
-   const movement=pick(conceptMovement);
-   const palette=pick(conceptPalettes);
-   const staging=pick(conceptStaging)[size==='Solo'?0:1];
-   idea=[name+' '+suffix,'In '+setting+', '+story+'.',music,movement+'.',palette,arc,tags,staging];
-   key=idea.join('|');
-   if(!recent.has(key))break;
+ const concepts=[];
+ const batchTitles=new Set();
+ while(concepts.length<3){
+  let next=premises.find(({premise:[title]})=>!recent.has(title)&&!batchTitles.has(title));
+  if(!next){
+   recent.clear();
+   next=premises.find(({premise:[title]})=>!batchTitles.has(title));
   }
-  recent.add(key);
-  return idea;
- });
- while(recent.size>300)recent.delete(recent.values().next().value);
+  const [title,story,tags]=next.premise;
+  const [arc,music]=chooseArc();
+  const movement=pick(conceptMovement);
+  const palette=pick(conceptPalettes);
+  const staging=pick(conceptStaging)[size==='Solo'?0:1];
+  const description=story[0].toUpperCase()+story.slice(1)+'.';
+  concepts.push([title,description,music,movement+'.',palette,arc,tags,staging]);
+  recent.add(title);
+  batchTitles.add(title);
+ }
  return concepts;
 }
 
