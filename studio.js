@@ -120,8 +120,69 @@ let profile=section('profile');profile.append(e('p','Your creative ideas are sto
 const admin=section('admin');
 admin.append(e('p','Preview administration. App data is stored on this device.'),button('Settings',()=>showPage('profile')),button('Creative Vault',()=>showPage('vault')),button('Back to welcome',()=>showPage('welcome')));
 const signup=section('signup');
-signup.append(e('p','Account signup is pending. You can use the free preview without an account.'),button('Continue to free preview',()=>showPage('welcome'),'primary'));
-$('welcome-sign-up').onclick=()=>showPage('signup');
+const signupContent=e('div');
+signup.append(signupContent);
+const signupRoles=['Independent Dancer','Independent Teacher','Dance Studio'];
+
+function chooseSignupRole(){
+ signupContent.replaceChildren(e('h3','Choose your account type'));
+ for(const role of signupRoles)signupContent.append(button(role,()=>openSignupForm(role),'signup-role'));
+ signupContent.append(button('Back to welcome',()=>showPage('welcome')));
+ showPage('signup');
+}
+
+function openSignupForm(role){
+ const isStudio=role==='Dance Studio';
+ const form=e('form');
+ const fields=e('div');
+ const heading=e('h3',role+' Sign Up');
+ const status=e('p');
+ status.setAttribute('role','status');
+ const name=input(fields,isStudio?'Contact name':'Full name','signup-name',null);
+ name.required=true;
+ name.autocomplete='name';
+ const email=input(fields,'Email','signup-email',null);
+ email.type='email';
+ email.required=true;
+ email.autocomplete='email';
+ let proof;
+ if(isStudio){
+  const studio=input(fields,'Dance studio name','signup-studio-name',null);
+  studio.required=true;
+  studio.autocomplete='organization';
+  proof=input(fields,'Proof of business as a dance studio','signup-business-proof',null);
+  proof.type='file';
+  proof.required=true;
+  proof.accept='.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,application/pdf,image/*';
+  const hint=e('p','Choose a sample PDF or image of a business registration or studio license. Do not use sensitive documents in this preview.');
+  hint.id='signup-proof-hint';
+  proof.setAttribute('aria-describedby',hint.id);
+  fields.append(hint);
+ }
+ const submit=e('button','Check signup');
+ submit.type='submit';
+ submit.className='primary';
+ form.append(fields,submit,status);
+ form.onsubmit=event=>{
+  event.preventDefault();
+  status.textContent='';
+  if(!form.reportValidity())return;
+  if(isStudio){
+   const file=proof.files[0];
+   if(!file?.size || (!/\.(pdf|jpe?g|png|webp|hei[cf]|avif)$/i.test(file.name)&&file.type!=='application/pdf'&&!file.type.startsWith('image/'))){
+    status.textContent='Choose a non-empty PDF or image as proof of business.';
+    proof.focus();
+    return;
+   }
+  }
+  status.textContent='Form checked. Account creation and studio verification are not available in this preview.';
+ };
+ signupContent.replaceChildren(heading,e('p','Preview only. Use sample information. Your details and files are not uploaded or saved.'),form,button('Back to account types',chooseSignupRole));
+ heading.tabIndex=-1;
+ heading.focus();
+}
+
+$('welcome-sign-up').onclick=chooseSignupRole;
 const welcomePalette=$('welcome-palette');
 const welcomeColor=$('welcome-color');
 function closeWelcomePalette(){
@@ -160,6 +221,6 @@ $('welcome').addEventListener('keydown',event=>{
 });
 const oldGenerate=generate;generate=function(){oldGenerate();$('results').querySelectorAll('article.result').forEach(card=>{const title=card.querySelector('h3')?.textContent||'Theme';const body=[...card.querySelectorAll(':scope > p')].map(p=>p.textContent).join('\n');action(card,[['Save concept',()=>saveItem('Theme Generator',title,body)]])})};
 const oldSong=createSongCard;createSongCard=function(song,theme,filters){let card=oldSong(song,theme,filters);field(card,'Era',song.era||'Unclassified');action(card,[['Save song',()=>saveItem('Music Finder',song.title+' — '+song.artist,'Genre: '+(Array.isArray(song.genres)?song.genres.join(', '):song.genres)+'\nTheme: '+theme)]]);return card};
-document.querySelector('footer').append(e('div','Creative Studio Edition • Listening discovery v0.22.0'));showPage('welcome');
+document.querySelector('footer').append(e('div','Creative Studio Edition • Listening discovery v0.23.0'));showPage('welcome');
 })();
 
