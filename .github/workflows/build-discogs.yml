@@ -17,7 +17,7 @@ jobs:
           set -euo pipefail
           snapshot=20261201
           url="https://data.discogs.com/?download=data%2F2026%2Fdiscogs_${snapshot}_releases.xml.gz"
-          curl --fail --silent --show-error --location --max-time 19500 "$url" \
+          python3 stream-discogs-export.py "$url" 11416941228 \
             | gzip -dc \
             | python3 build-discogs-hip-hop.py expanded-catalog.json discogs-hip-hop --snapshot "$snapshot"
       - name: Verify release size and search index

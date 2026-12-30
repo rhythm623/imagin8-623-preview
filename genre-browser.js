@@ -5,6 +5,46 @@
   const mashupLabel = /\bmash[\s-]*ups?\b/i;
   const instrumentalLabel = /\binstrumental\b/i;
   const pageSize = 20;
+  let discogsManifestPromise;
+
+  function normalized(value) {
+    return words(value).join('');
+  }
+
+  function discogsManifest() {
+    if (!discogsManifestPromise) {
+      discogsManifestPromise = fetch('./discogs-hip-hop/manifest.json')
+        .then(response => {
+          if (!response.ok) throw new Error('Discogs catalog unavailable');
+          return response.json();
+        })
+        .then(data => {
+          if (data.version !== 1 || !Array.isArray(data.shards) ||
+              data.total !== data.additional + data.existingHipHop) throw new Error('Invalid Discogs catalog');
+          return { ...data, shards: new Set(data.shards) };
+        }).catch(error => { discogsManifestPromise = null; throw error; });
+    }
+    return discogsManifestPromise;
+  }
+
+  async function searchDiscogs(query, instrumental) {
+    const key = normalized(query);
+    const parts = [...key];
+    const route = parts.slice(0,3).map(char => char.codePointAt(0).toString(16)).join('-');
+    const manifest = await discogsManifest();
+    if (!manifest.shards.has(route)) return [];
+    const response = await fetch('./discogs-hip-hop/' + route + '.json.gz');
+    if (!response.ok) throw new Error('Search data unavailable');
+    const bytes = await response.arrayBuffer();
+    const signature = new Uint8Array(bytes,0,Math.min(2,bytes.byteLength));
+    const rows = signature[0] === 0x1f && signature[1] === 0x8b
+      ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+      : JSON.parse(new TextDecoder().decode(bytes));
+    const matches = field => parts.length < 3 ? normalized(field) === key : normalized(field).startsWith(key);
+    return rows.filter(([title,artist]) => (matches(title) || matches(artist)) &&
+        (!instrumental || instrumentalLabel.test(title)))
+      .map(([title,artist,release,year]) => [title,artist,'Hip Hop release',year,release]);
+  }
 
   function words(value) {
     return value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').match(/[\p{L}\p{N}]+/gu) || [];
@@ -45,7 +85,7 @@
     return item;
   }
 
-  function result([title, artist, genre, year], shortlist) {
+  function result([title, artist, genre, year, release], shortlist) {
     const card = element('article');
     card.className = 'song';
     const titleArtist = title + ' ' + artist;
@@ -57,6 +97,7 @@
       link('Spotify search', 'https://open.spotify.com/search/' + search),
       link('YouTube search', youtubeSearch(titleArtist)),
     );
+    if (Number.isInteger(release)) links.append(link('Discogs release details', 'https://www.discogs.com/release/' + release));
     const audius = button('Find free listening options');
     audius.onclick = () => root.imagin8FindFree?.(titleArtist);
     card.append(
@@ -74,7 +115,7 @@
     const section = element('details');
     section.className = 'catalog-discovery';
     const summary = element('summary', 'Hip Hop & Rap Catalog and Mashup Search');
-    const explanation = element('p', 'Browse 8,111 Hip Hop and Rap records by song or artist, or switch to mashups. Listening searches open separately on each service.');
+    const explanation = element('p', 'Search Discogs track listings, browse the original Hip Hop & Rap catalog, or switch to mashups. Discogs genre labels apply to the release.');
     const form = element('form');
     const query = element('input');
     query.type = 'search';
@@ -82,7 +123,7 @@
     const queryLabel = element('label', 'Title or artist ');
     queryLabel.append(query);
     const mode = element('select');
-    for (const [value, text] of [['hip-hop', 'Hip Hop & Rap'], ['mashups', 'Mashups across genres']]) {
+    for (const [value, text] of [['discogs', 'Discogs Hip Hop & Rap'], ['hip-hop', 'Original Hip Hop & Rap catalog'], ['mashups', 'Mashups across genres']]) {
       const option = element('option', text);
       option.value = value;
       mode.append(option);
@@ -105,10 +146,12 @@
     const list = element('div');
     const more = button('Show 20 more');
     more.hidden = true;
+    const discogsCredit = element('p', 'Discogs release and tracklist metadata · CC0. ');
+    discogsCredit.append(link('Discogs data export','https://data.discogs.com/'));
     const credit = element('p', 'Catalog labels are metadata clues. Review each recording before using it in class.');
     credit.append(' ', link('Free Music Archive metadata', 'https://github.com/mdeff/fma'), ' · ', link('Wikidata licensing', 'https://www.wikidata.org/wiki/Wikidata:Licensing'));
     form.append(modeLabel, queryLabel, instrumentalLabel, search, ' ', external);
-    section.append(summary, explanation, form, status, list, more, credit);
+    section.append(summary, explanation, form, status, list, more, discogsCredit, credit);
 
     let matches = [];
     let offset = 0;
@@ -133,13 +176,19 @@
       event?.preventDefault();
       if (search.disabled) return;
       const options = { query: query.value, mashups: mode.value === 'mashups', instrumental: instrumental.checked };
+      const discogs = mode.value === 'discogs';
+      if (discogs && !normalized(options.query)) {
+        status.textContent = 'Enter the beginning of a song title or artist. One- and two-character terms match exactly.';
+        return;
+      }
       search.disabled = true;
       more.hidden = true;
       list.replaceChildren();
       status.textContent = 'Searching catalog…';
       try {
-        const data = await root.loadImagin8ExpandedCatalog();
-        matches = selectRows(data.rows, options);
+        matches = discogs
+          ? await searchDiscogs(options.query, options.instrumental)
+          : selectRows((await root.loadImagin8ExpandedCatalog()).rows, options);
         offset = 0;
         appendPage();
       } catch {
@@ -155,11 +204,17 @@
     form.onsubmit = perform;
     more.onclick = appendPage;
     updateYouTube();
+    section.addEventListener('toggle', () => {
+      if (!section.open) return;
+      discogsManifest().then(data => {
+        explanation.textContent = data.total.toLocaleString() + ' distinct Hip Hop and Rap title-and-artist pairs across Discogs and the original genre index. Discogs genre labels apply to the release.';
+      }).catch(() => {});
+    }, { once: true });
     return section;
   }
 
   if (typeof module === 'object' && module.exports) {
-    module.exports = { selectRows, youtubeSearch };
+    module.exports = { selectRows, youtubeSearch, searchDiscogs };
   } else {
     root.renderImagin8GenreBrowser = renderGenreBrowser;
   }
