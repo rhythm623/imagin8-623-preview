@@ -2,7 +2,7 @@
 
 
 
-const CACHE_NAME = 'imagin8-623-v0.21.0';
+const CACHE_NAME = 'imagin8-623-v0.22.0';
 const FILES = [
   './',
   './index.html',
@@ -11,7 +11,9 @@ const FILES = [
   './manifest.json',
   './icon.png',
   './studio.css?v=040',
-  './studio.js?v=0210',
+  './studio.js?v=0220',
+  './welcome.css?v=0220',
+  './welcome-logo.webp',
   './studio-engine.js?v=040',
   './expanded-engine.js?v=040',
   './song-shortlist.js?v=0200',
