@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),E=require('./expanded-engine'),engine=require('./studio-engine');
+const data=E.validate(JSON.parse(fs.readFileSync('expanded-catalog.json','utf8')));
+const ctx=vm.createContext({window:{},console});vm.runInContext(fs.readFileSync('music-library.js','utf8'),ctx);
+const curated=ctx.window.IMAGIN8MusicLibrary.getTracks(),keys=new Set(curated.map(r=>E.key(r.title,r.artist)));
+assert.equal(data.count,116714);assert.ok(data.count>=100000);assert.ok(data.rows.every(r=>!keys.has(E.key(r[0],r[1]))));assert.equal(data.count+curated.length,116949);
+const filters={genre:'Contemporary',age:'Adult',era:'Any era',vocals:'Any'};
+const opts={related:engine.catalogRelatedTerms('hope'),random:()=>.5,count:100};
+const a=E.search(data.rows,'hope',filters,opts);
+const b=E.search(data.rows,'hope',filters,{...opts,recent:a.items.slice(0,20).map(x=>x.key)});
+assert.equal(a.items.length,100);assert.equal(new Set(a.items.map(x=>x.key)).size,100);
+assert.ok(!b.items.slice(0,20).some(x=>a.items.slice(0,20).some(y=>x.key===y.key)));
+const exact=E.search(data.rows,'',filters,{query:'Mariah Carey',count:20});assert.ok(exact.items.length);assert.ok(exact.items.every(x=>x.row[1].toLowerCase().includes('mariah carey')||x.row[0].toLowerCase().includes('mariah carey')));
+const young=E.search(data.rows,'dream',{...filters,age:'Mini (5-8)',era:'2010s'},{count:20});
+assert.ok(young.items.length);assert.ok(young.items.every(x=>/\binstrumental\b/i.test(x.row[0]+' '+x.row[2])&&x.row[3]>=2010&&x.row[3]<2020));
+assert.throws(()=>E.validate({...data,count:999}));
+console.log('PASS: '+data.count+' additional deduplicated metadata records + '+curated.length+' curated tracks = '+(data.count+curated.length)+' unique title/artist pairs; keyword search, theme matching, recent-track suppression, youth/era guards, invalid catalog rejection.');
