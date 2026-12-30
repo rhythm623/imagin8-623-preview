@@ -2,8 +2,8 @@
 'use strict';
 const engine=window.IMAGIN8Studio;
 const storeKey='imagin8.creativeVault.v1', themeKey='imagin8.studio.theme.v1';
-const pages=['home','theme','music','whats-new','underground','my-music','choreo','costume','formation','vault','challenge','show','profile'];
-const names={home:'Home',theme:'Theme Generator',music:'Music Finder','whats-new':'What’s New',underground:'Underground Music','my-music':'My Music',choreo:'Choreography Inspiration',costume:'Costume Inspiration',formation:'Formation Generator',vault:'Creative Vault',challenge:'Creative Challenge',show:'Show Builder',profile:'Settings'};
+const pages=['welcome','signup','admin','home','theme','music','whats-new','underground','my-music','choreo','costume','formation','vault','challenge','show','profile'];
+const names={signup:'Sign Up',admin:'Administration',home:'Home',theme:'Theme Generator',music:'Music Finder','whats-new':'What’s New',underground:'Underground Music','my-music':'My Music',choreo:'Choreography Inspiration',costume:'Costume Inspiration',formation:'Formation Generator',vault:'Creative Vault',challenge:'Creative Challenge',show:'Show Builder',profile:'Settings'};
 const icons={home:'⌂',theme:'✦',music:'♫','whats-new':'✦',underground:'♫','my-music':'♫',choreo:'↝',costume:'◈',formation:'⊞',vault:'▤',challenge:'ϟ',show:'▣',profile:'⚙'};
 const descriptions={theme:'Find a fresh concept',music:'Discover your soundtrack','whats-new':'Find new songs and artists',underground:'Browse underground tracks','my-music':'Play and organize your playlists',choreo:'Build movement ideas',costume:'Explore visual palettes',formation:'Plan your stage',vault:'Keep your inspiration',challenge:'Try something new',show:'Organize your routines'};
 const e=(tag,txt,cls)=>element(tag,txt,cls);
@@ -15,10 +15,12 @@ function button(label,fn,cls){const b=e('button',label,cls);b.type='button';b.ad
 function action(parent,items){const row=e('div',undefined,'studio-action');items.forEach(([label,fn])=>row.append(button(label,fn)));parent.append(row)}
 function input(parent,label,id,options){let l=e('label',label);l.htmlFor=id;let n=e(options?'select':'input');n.id=id;if(options)options.forEach(v=>{let o=e('option',v);o.value=v;n.append(o)});parent.append(l,n);return n}
 function section(id){const s=e('section',undefined,'hidden');s.id=id;const panel=e('div',undefined,'panel');panel.append(e('h2',names[id]));s.append(panel);main.append(s);return panel}
-const menu=$('home').querySelector('.menu');menu.replaceChildren();const hero=e('div',undefined,'hero'),img=e('img');img.src='icon.png';img.alt='IMAGIN8 623 metallic crimson and gold emblem';img.width=512;img.height=512;const copy=e('div',undefined,'hero-copy');copy.append(e('h1','What will you create today?'),e('p','Made with He[ART]. Built with Passion.'));hero.append(img,copy);$('home').prepend(hero);
-Object.keys(descriptions).forEach(id=>{const b=button('',()=>showPage(id),'tile'+(['theme','music'].includes(id)?' active':''));const icon=e('span',icons[id]);icon.setAttribute('aria-hidden','true');b.append(icon,document.createTextNode(names[id]),e('small',descriptions[id]));menu.append(b)});
+const menu=$('home').querySelector('.menu');menu.replaceChildren();const hero=e('div',undefined,'hero'),img=e('img');img.src='welcome-logo.webp';img.alt='IMAGIN8 metallic crimson and gold emblem';img.width=800;img.height=800;const copy=e('div',undefined,'hero-copy');copy.append(e('h1','What will you create today?'),e('p','Made with He[ART]. Built with Passion.'));hero.append(img,copy);$('home').prepend(hero);
+const workspaceTiles=new Map();
+Object.keys(descriptions).forEach(id=>{const b=button('',()=>showPage(id),'tile'+(['theme','music'].includes(id)?' active':''));const icon=e('span',icons[id]);icon.setAttribute('aria-hidden','true');b.append(icon,document.createTextNode(names[id]),e('small',descriptions[id]));workspaceTiles.set(id,b);menu.append(b)});
 let nav=e('nav',undefined,'studio-nav');nav.setAttribute('aria-label','Main navigation');const navItems={home:'Home',theme:'Create',music:'Music',vault:'Vault',profile:'Settings'};Object.entries(navItems).forEach(([id,label])=>{let b=button('',()=>showPage(id));b.dataset.page=id;b.append(e('span',icons[id]),document.createTextNode(label));nav.append(b)});document.body.append(nav);
-showPage=function(id){if(!pages.includes(id))id='home';if(id!=='formation')$('formation-player')?.pause();pages.forEach(p=>$(p)?.classList.toggle('hidden',p!==id));nav.querySelectorAll('button').forEach(b=>{let active=b.dataset.page===id||(b.dataset.page==='theme'&&['choreo','costume','formation','challenge','show'].includes(id));if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(id==='vault')renderVault();if(id==='whats-new')window.loadImagin8WhatsNew?.();if(id==='underground')window.loadImagin8Underground?.();if(id==='my-music')window.loadImagin8MyMusic?.();else window.pauseImagin8MyMusic?.();window.scrollTo(0,0)}; 
+$('home').append(button('Switch workspace',()=>showPage('welcome'),'workspace-switch'));
+showPage=function(id){if(!pages.includes(id))id='home';document.body.classList.toggle('welcome-open',id==='welcome');if(id==='welcome')closeWelcomePalette();if(id!=='formation')$('formation-player')?.pause();pages.forEach(p=>$(p)?.classList.toggle('hidden',p!==id));nav.querySelectorAll('button').forEach(b=>{let active=b.dataset.page===id||(b.dataset.page==='theme'&&['choreo','costume','formation','challenge','show'].includes(id));if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(id==='vault')renderVault();if(id==='whats-new')window.loadImagin8WhatsNew?.();if(id==='underground')window.loadImagin8Underground?.();if(id==='my-music')window.loadImagin8MyMusic?.();else window.pauseImagin8MyMusic?.();window.scrollTo(0,0)}; 
 section('whats-new');
 section('underground');
 section('my-music');
@@ -115,8 +117,49 @@ let backup=e('details',undefined,'studio-details');backup.append(e('summary','Ba
 backup.append(button('Export Vault',()=>{let blob=new Blob([JSON.stringify(read(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=e('a');a.href=url;a.download='imagin8-vault.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}));
 let upload=e('input');upload.type='file';upload.accept='.json,application/json';upload.setAttribute('aria-label','Import Vault backup');upload.onchange=async()=>{const f=upload.files?.[0];if(!f)return;try{if(f.size>5000000)throw new Error('Backup is too large');const incoming=engine.parseVault(await f.text()),result=engine.mergeVault(read(),incoming);if(confirm('Import '+result.added+' new saved items? Existing ideas will be kept.')&&saveAll(result.items)){alert('Restored '+result.added+' items.');renderVault()}}catch(error){alert(error.message||'Invalid backup')}finally{upload.value=''}};backup.append(upload);vault.append(backup);
 let profile=section('profile');profile.append(e('p','Your creative ideas are stored on this device. Export your Vault for a backup.'));let color=input(profile,'Color scheme','studio-color',['Gold','Silver','Rose Gold','Platinum','Blue','Pink','Green','Red']);const colors={Gold:'#e8c17a',Silver:'#c4c8d1','Rose Gold':'#e8a8a0',Platinum:'#e2e2e4',Blue:'#92b8ff',Pink:'#f3a4db',Green:'#a1d9a4',Red:'#f69c99'};function applyColor(){document.documentElement.style.setProperty('--accent',colors[color.value]);try{localStorage.setItem(themeKey,color.value)}catch{}}try{color.value=localStorage.getItem(themeKey)||'Gold'}catch{}if(!colors[color.value])color.value='Gold';applyColor();color.onchange=applyColor;
+const admin=section('admin');
+admin.append(e('p','Preview administration. App data is stored on this device.'),button('Settings',()=>showPage('profile')),button('Creative Vault',()=>showPage('vault')),button('Back to welcome',()=>showPage('welcome')));
+const signup=section('signup');
+signup.append(e('p','Account signup is pending. You can use the free preview without an account.'),button('Continue to free preview',()=>showPage('welcome'),'primary'));
+$('welcome-sign-up').onclick=()=>showPage('signup');
+const welcomePalette=$('welcome-palette');
+const welcomeColor=$('welcome-color');
+function closeWelcomePalette(){
+ welcomePalette.hidden=true;
+ welcomeColor.setAttribute('aria-expanded','false');
+}
+function enterWorkspace(workspace){
+ copy.querySelector('h1').textContent=workspace==='studio'?'Studio workspace':'Independent workspace';
+ copy.querySelector('p').textContent=workspace==='studio'?'Plan classes, formations, recitals and shows.':'Find music, create routines and save your ideas.';
+ const studioOrder=['show','formation','music','theme','choreo','costume','vault','my-music','challenge','whats-new','underground'];
+ const independentOrder=Object.keys(descriptions);
+ for(const id of workspace==='studio'?studioOrder:independentOrder)menu.append(workspaceTiles.get(id));
+ showPage('home');
+}
+$('welcome-independent').onclick=()=>enterWorkspace('independent');
+$('welcome-studio').onclick=()=>enterWorkspace('studio');
+$('welcome-admin').onclick=()=>showPage('admin');
+welcomeColor.onclick=()=>{
+ if(!welcomePalette.hidden){closeWelcomePalette();return}
+ for(const option of welcomePalette.children)option.setAttribute('aria-pressed',String(option.textContent===color.value));
+ welcomePalette.hidden=false;
+ welcomeColor.setAttribute('aria-expanded','true');
+};
+for(const [label,swatch] of Object.entries(colors)){
+ const choice=button(label,()=>{
+  color.value=label;
+  applyColor();
+  closeWelcomePalette();
+  welcomeColor.focus();
+ });
+ choice.style.setProperty('--swatch',swatch);
+ welcomePalette.append(choice);
+}
+$('welcome').addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!welcomePalette.hidden){closeWelcomePalette();welcomeColor.focus()}
+});
 const oldGenerate=generate;generate=function(){oldGenerate();$('results').querySelectorAll('article.result').forEach(card=>{const title=card.querySelector('h3')?.textContent||'Theme';const body=[...card.querySelectorAll(':scope > p')].map(p=>p.textContent).join('\n');action(card,[['Save concept',()=>saveItem('Theme Generator',title,body)]])})};
 const oldSong=createSongCard;createSongCard=function(song,theme,filters){let card=oldSong(song,theme,filters);field(card,'Era',song.era||'Unclassified');action(card,[['Save song',()=>saveItem('Music Finder',song.title+' — '+song.artist,'Genre: '+(Array.isArray(song.genres)?song.genres.join(', '):song.genres)+'\nTheme: '+theme)]]);return card};
-document.querySelector('footer').append(e('div','Creative Studio Edition • Listening discovery v0.21.0'));showPage('home');
+document.querySelector('footer').append(e('div','Creative Studio Edition • Listening discovery v0.22.0'));showPage('welcome');
 })();
 
