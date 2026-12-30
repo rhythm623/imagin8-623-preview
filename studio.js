@@ -1,6 +1,8 @@
 (function(){
 'use strict';
 const engine=window.IMAGIN8Studio;
+const accounts=window.IMAGIN8Accounts;
+let workspaceAuthorized=false;
 const storeKey='imagin8.creativeVault.v1', themeKey='imagin8.studio.theme.v1';
 const pages=['welcome','signup','admin','home','theme','music','whats-new','underground','my-music','choreo','costume','formation','vault','challenge','show','profile'];
 const names={signup:'Sign Up',admin:'Administration',home:'Home',theme:'Theme Generator',music:'Music Finder','whats-new':'What’s New',underground:'Underground Music','my-music':'My Music',choreo:'Choreography Inspiration',costume:'Costume Inspiration',formation:'Formation Generator',vault:'Creative Vault',challenge:'Creative Challenge',show:'Show Builder',profile:'Settings'};
@@ -20,7 +22,7 @@ const workspaceTiles=new Map();
 Object.keys(descriptions).forEach(id=>{const b=button('',()=>showPage(id),'tile'+(['theme','music'].includes(id)?' active':''));const icon=e('span',icons[id]);icon.setAttribute('aria-hidden','true');b.append(icon,document.createTextNode(names[id]),e('small',descriptions[id]));workspaceTiles.set(id,b);menu.append(b)});
 let nav=e('nav',undefined,'studio-nav');nav.setAttribute('aria-label','Main navigation');const navItems={home:'Home',theme:'Create',music:'Music',vault:'Vault',profile:'Settings'};Object.entries(navItems).forEach(([id,label])=>{let b=button('',()=>showPage(id));b.dataset.page=id;b.append(e('span',icons[id]),document.createTextNode(label));nav.append(b)});document.body.append(nav);
 $('home').append(button('Switch workspace',()=>showPage('welcome'),'workspace-switch'));
-showPage=function(id){if(!pages.includes(id))id='home';document.body.classList.toggle('welcome-open',id==='welcome');if(id==='welcome')closeWelcomePalette();if(id!=='formation')$('formation-player')?.pause();pages.forEach(p=>$(p)?.classList.toggle('hidden',p!==id));nav.querySelectorAll('button').forEach(b=>{let active=b.dataset.page===id||(b.dataset.page==='theme'&&['choreo','costume','formation','challenge','show'].includes(id));if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(id==='vault')renderVault();if(id==='whats-new')window.loadImagin8WhatsNew?.();if(id==='underground')window.loadImagin8Underground?.();if(id==='my-music')window.loadImagin8MyMusic?.();else window.pauseImagin8MyMusic?.();window.scrollTo(0,0)}; 
+showPage=function(id){if(window.IMAGIN8_AUTH_CONFIG&&!workspaceAuthorized&&!['welcome','signup'].includes(id))id='welcome';if(!pages.includes(id))id='home';document.body.classList.toggle('welcome-open',id==='welcome');if(id==='welcome')closeWelcomePalette();if(id!=='formation')$('formation-player')?.pause();pages.forEach(p=>$(p)?.classList.toggle('hidden',p!==id));nav.querySelectorAll('button').forEach(b=>{let active=b.dataset.page===id||(b.dataset.page==='theme'&&['choreo','costume','formation','challenge','show'].includes(id));if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(id==='vault')renderVault();if(id==='whats-new')window.loadImagin8WhatsNew?.();if(id==='underground')window.loadImagin8Underground?.();if(id==='my-music')window.loadImagin8MyMusic?.();else window.pauseImagin8MyMusic?.();window.scrollTo(0,0)}; 
 section('whats-new');
 section('underground');
 section('my-music');
@@ -132,6 +134,7 @@ function chooseSignupRole(){
 }
 
 function openSignupForm(role){
+ if(accounts){renderAccountForm({role});return}
  const isStudio=role==='Dance Studio';
  const form=e('form');
  const fields=e('div');
@@ -182,6 +185,104 @@ function openSignupForm(role){
  heading.focus();
 }
 
+const accountRoles={'Independent Dancer':'dancer','Independent Teacher':'teacher','Dance Studio':'studio'};
+function accountForm(title, label, build, submit, back=()=>showPage('welcome')){
+ const heading=e('h3',title);
+ heading.tabIndex=-1;
+ const form=e('form'), status=e('p'), submitButton=e('button',label,'primary');
+ status.setAttribute('role','status');
+ submitButton.type='submit';
+ build(form);
+ form.append(submitButton,status);
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(submitButton.disabled)return;
+  submitButton.disabled=true;
+  status.textContent='Working…';
+  try{await submit(status)}catch(error){status.textContent=error.message||'Something went wrong. Please try again.'}
+  finally{submitButton.disabled=false}
+ };
+ signupContent.replaceChildren(heading,form,button('Back',back));
+ showPage('signup');
+ heading.focus();
+}
+
+function accountField(form,label,id,type,complete,max){
+ const control=input(form,label,id,null);
+ control.type=type;
+ control.autocomplete=complete;
+ control.required=true;
+ if(max)control.maxLength=max;
+ return control;
+}
+
+function renderAccountForm({role,workspace}){
+ const creating=Boolean(role);
+ const type=role==='Dance Studio'||workspace==='studio'?'studio':'independent';
+ let name, studioName, email, password;
+ accountForm(creating?role+' Sign Up':workspace==='review'?'Administration Login':type==='studio'?'Studio Login':'Independent Login',creating?'Create account':'Log in',form=>{
+  if(creating)name=accountField(form,type==='studio'?'Contact name':'Full name','account-name','text','name',120);
+  if(role==='Dance Studio')studioName=accountField(form,'Dance studio name','account-studio','text','organization',160);
+  email=accountField(form,'Email','account-email','email','email');
+  password=accountField(form,'Password','account-pass','password',creating?'new-password':'current-password');
+  if(creating)password.minLength=12;
+  if(creating&&type==='studio')form.append(e('p','Verify your email, then log in to submit your proof of business for review.'));
+ },async status=>{
+  if(creating){
+   await accounts.signUp(email.value,password.value,accountRoles[role],name.value.trim(),studioName?.value.trim());
+   password.value='';
+   status.textContent='Check your email to confirm your address, then log in.';
+   return;
+  }
+  const account=await accounts.signIn(email.value,password.value);
+  if(workspace==='review')await openReview();
+  else await openAccount(type,account);
+ },creating?chooseSignupRole:undefined);
+}
+
+async function openAccount(workspace,account){
+ if(!account){renderAccountForm({workspace});return}
+ const studio=account.profile.account_role==='studio';
+ if(studio!==(workspace==='studio')){
+  signupContent.replaceChildren(e('p',studio?'This account uses Studio Login.':'This account uses Independent Login.'),button('Continue',()=>startAccount(studio?'studio':'independent')));
+  showPage('signup');
+  return;
+ }
+ if(!studio||account.application?.state==='approved'){
+  workspaceAuthorized=true;
+  enterWorkspace(workspace);
+  return;
+ }
+ const state=account.application?.state;
+ if(state){
+  signupContent.replaceChildren(e('h3',state==='pending'?'Studio review pending':'Studio application declined'),
+   e('p',state==='pending'?'Your proof of business is awaiting review. Studio access opens after approval.':'Studio access requires an approved application.'),
+   button('Back to welcome',()=>showPage('welcome')));
+  showPage('signup');
+  return;
+ }
+ let file;
+ accountForm('Submit studio proof','Submit for review',form=>{
+  file=input(form,'Business registration or studio license','studio-proof',null);
+  file.type='file';
+  file.accept='.pdf,.jpeg,.jpg,.png';
+  form.append(e('p','PDF, JPEG or PNG, up to 5 MB. Remove sensitive details that are unnecessary for verifying the studio. If you already uploaded proof, you can retry submission without selecting it again.'));
+ },async()=>{
+  await accounts.submitProof(file.files[0]);
+  await openAccount('studio',await accounts.current());
+ });
+}
+
+async function startAccount(workspace){
+ try{await openAccount(workspace,await accounts.current())}
+ catch{renderAccountForm({workspace})}
+}
+
+if(accounts){
+ accounts.onSignOut(()=>{workspaceAuthorized=false;showPage('welcome')});
+ $('home').append(button('Sign out',()=>accounts.signOut().catch(()=>alert('Sign out failed. Please try again.')),'workspace-switch'));
+}
+
 $('welcome-sign-up').onclick=chooseSignupRole;
 const welcomePalette=$('welcome-palette');
 const welcomeColor=$('welcome-color');
@@ -197,9 +298,46 @@ function enterWorkspace(workspace){
  for(const id of workspace==='studio'?studioOrder:independentOrder)menu.append(workspaceTiles.get(id));
  showPage('home');
 }
-$('welcome-independent').onclick=()=>enterWorkspace('independent');
-$('welcome-studio').onclick=()=>enterWorkspace('studio');
-$('welcome-admin').onclick=()=>showPage('admin');
+$('welcome-independent').onclick=()=>accounts?startAccount('independent'):enterWorkspace('independent');
+$('welcome-studio').onclick=()=>accounts?startAccount('studio'):enterWorkspace('studio');
+async function openReview(){
+ if(!await accounts.current()){renderAccountForm({workspace:'review'});return}
+ if(!await accounts.isReviewer()){throw new Error('This account does not have studio review access.')}
+ const applications=await accounts.pending();
+ const status=e('p');
+ status.setAttribute('role','status');
+ const heading=e('h3','Studio applications');
+ const list=e('div');
+ for(const application of applications){
+  const card=e('article');
+  card.append(e('h4',application.studio_name||'Dance Studio'),e('p',application.display_name));
+  const download=e('a','Download proof');
+  const prepare=button('Prepare proof download',async()=>{
+   try{
+    download.href=await accounts.proofLink(application.proof_path);
+    download.rel='noreferrer';
+    card.append(download);
+    download.focus();
+   }catch{status.textContent='Could not prepare the download.'}
+  });
+  card.append(prepare);
+  for(const [label,state] of [['Approve','approved'],['Decline','rejected']]){
+   card.append(button(label,async()=>{
+    if(!confirm(label+' this studio application?'))return;
+    try{await accounts.review(application.user_id,state);await openReview()}
+    catch{status.textContent='The review could not be saved. Reopen Administration to refresh.'}
+   }));
+  }
+  list.append(card);
+ }
+ if(!applications.length)list.append(e('p','No studio applications awaiting review.'));
+ signupContent.replaceChildren(heading,list,status,button('Back to welcome',()=>showPage('welcome')),button('Sign out',()=>accounts.signOut().catch(()=>alert('Sign out failed. Please try again.'))));
+ showPage('signup');
+}
+$('welcome-admin').onclick=()=>{
+ if(!accounts){showPage('admin');return}
+ openReview().catch(()=>renderAccountForm({workspace:'review'}));
+};
 welcomeColor.onclick=()=>{
  if(!welcomePalette.hidden){closeWelcomePalette();return}
  for(const option of welcomePalette.children)option.setAttribute('aria-pressed',String(option.textContent===color.value));

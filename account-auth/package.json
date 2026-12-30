@@ -1,0 +1,22 @@
+{
+  "name": "account-auth",
+  "version": "1.0.0",
+  "description": "",
+  "main": "studio.js",
+  "scripts": {
+    "test": "node check-policies.mjs",
+    "build": "esbuild accounts-entry.js --bundle --minify --format=iife --outfile=../accounts.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "esbuild": "0.28.2",
+    "supabase": "3.8.0"
+  }
+}
