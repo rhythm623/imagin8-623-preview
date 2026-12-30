@@ -23,7 +23,13 @@ const switchWorkspace=button('',()=>showPage('welcome'),'tile');
 const switchIcon=e('span','⇄');
 switchIcon.setAttribute('aria-hidden','true');
 switchWorkspace.append(switchIcon,document.createTextNode('Switch Workspace'));
-workspaceTiles.get('show').after(switchWorkspace);
+const independentOrder=['formation','music','whats-new','underground','my-music','choreo','costume','theme','vault','challenge','show'];
+const studioOrder=['theme','music','formation','choreo','costume','vault','my-music','challenge','whats-new','underground','show'];
+function arrangeWorkspaceTiles(workspace){
+ const order=workspace==='studio'?studioOrder:independentOrder;
+ menu.append(...order.map(id=>workspaceTiles.get(id)),switchWorkspace);
+}
+arrangeWorkspaceTiles('independent');
 showPage=function(id){if(!pages.includes(id))id='home';document.body.classList.toggle('welcome-open',id==='welcome');if(id==='welcome')closeWelcomePalette();if(id!=='formation')$('formation-player')?.pause();pages.forEach(p=>$(p)?.classList.toggle('hidden',p!==id));nav.querySelectorAll('button').forEach(b=>{let active=b.dataset.page===id||(b.dataset.page==='theme'&&['choreo','costume','formation','challenge','show'].includes(id));if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(id==='vault')renderVault();if(id==='whats-new')window.loadImagin8WhatsNew?.();if(id==='underground')window.loadImagin8Underground?.();if(id==='my-music')window.loadImagin8MyMusic?.();else window.pauseImagin8MyMusic?.();window.scrollTo(0,0)}; 
 section('whats-new');
 section('underground');
@@ -196,10 +202,7 @@ function closeWelcomePalette(){
 function enterWorkspace(workspace){
  copy.querySelector('h1').textContent=workspace==='studio'?'Studio workspace':'Independent workspace';
  copy.querySelector('p').textContent=workspace==='studio'?'Plan classes, formations, recitals and shows.':'Find music, create routines and save your ideas.';
- const studioOrder=['show','formation','music','theme','choreo','costume','vault','my-music','challenge','whats-new','underground'];
- const independentOrder=Object.keys(descriptions);
- for(const id of workspace==='studio'?studioOrder:independentOrder)menu.append(workspaceTiles.get(id));
- workspaceTiles.get('show').after(switchWorkspace);
+ arrangeWorkspaceTiles(workspace);
  showPage('home');
 }
 $('welcome-independent').onclick=()=>enterWorkspace('independent');
@@ -226,6 +229,6 @@ $('welcome').addEventListener('keydown',event=>{
 });
 const oldGenerate=generate;generate=function(){oldGenerate();$('results').querySelectorAll('article.result').forEach(card=>{const title=card.querySelector('h3')?.textContent||'Theme';const body=[...card.querySelectorAll(':scope > p')].map(p=>p.textContent).join('\n');action(card,[['Save concept',()=>saveItem('Theme Generator',title,body)]])})};
 const oldSong=createSongCard;createSongCard=function(song,theme,filters){let card=oldSong(song,theme,filters);field(card,'Era',song.era||'Unclassified');action(card,[['Save song',()=>saveItem('Music Finder',song.title+' — '+song.artist,'Genre: '+(Array.isArray(song.genres)?song.genres.join(', '):song.genres)+'\nTheme: '+theme)]]);return card};
-document.querySelector('footer').append(e('div','Creative Studio Edition • Listening discovery v0.23.1'));showPage('welcome');
+document.querySelector('footer').append(e('div','Creative Studio Edition • Listening discovery v0.23.2'));showPage('welcome');
 })();
 
