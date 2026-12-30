@@ -19,7 +19,11 @@ const menu=$('home').querySelector('.menu');menu.replaceChildren();const hero=e(
 const workspaceTiles=new Map();
 Object.keys(descriptions).forEach(id=>{const b=button('',()=>showPage(id),'tile'+(['theme','music'].includes(id)?' active':''));const icon=e('span',icons[id]);icon.setAttribute('aria-hidden','true');b.append(icon,document.createTextNode(names[id]),e('small',descriptions[id]));workspaceTiles.set(id,b);menu.append(b)});
 let nav=e('nav',undefined,'studio-nav');nav.setAttribute('aria-label','Main navigation');const navItems={home:'Home',theme:'Create',music:'Music',vault:'Vault',profile:'Settings'};Object.entries(navItems).forEach(([id,label])=>{let b=button('',()=>showPage(id));b.dataset.page=id;b.append(e('span',icons[id]),document.createTextNode(label));nav.append(b)});document.body.append(nav);
-$('home').append(button('Switch workspace',()=>showPage('welcome'),'workspace-switch'));
+const switchWorkspace=button('',()=>showPage('welcome'),'tile');
+const switchIcon=e('span','⇄');
+switchIcon.setAttribute('aria-hidden','true');
+switchWorkspace.append(switchIcon,document.createTextNode('Switch Workspace'));
+workspaceTiles.get('show').after(switchWorkspace);
 showPage=function(id){if(!pages.includes(id))id='home';document.body.classList.toggle('welcome-open',id==='welcome');if(id==='welcome')closeWelcomePalette();if(id!=='formation')$('formation-player')?.pause();pages.forEach(p=>$(p)?.classList.toggle('hidden',p!==id));nav.querySelectorAll('button').forEach(b=>{let active=b.dataset.page===id||(b.dataset.page==='theme'&&['choreo','costume','formation','challenge','show'].includes(id));if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(id==='vault')renderVault();if(id==='whats-new')window.loadImagin8WhatsNew?.();if(id==='underground')window.loadImagin8Underground?.();if(id==='my-music')window.loadImagin8MyMusic?.();else window.pauseImagin8MyMusic?.();window.scrollTo(0,0)}; 
 section('whats-new');
 section('underground');
@@ -195,6 +199,7 @@ function enterWorkspace(workspace){
  const studioOrder=['show','formation','music','theme','choreo','costume','vault','my-music','challenge','whats-new','underground'];
  const independentOrder=Object.keys(descriptions);
  for(const id of workspace==='studio'?studioOrder:independentOrder)menu.append(workspaceTiles.get(id));
+ workspaceTiles.get('show').after(switchWorkspace);
  showPage('home');
 }
 $('welcome-independent').onclick=()=>enterWorkspace('independent');
@@ -221,6 +226,6 @@ $('welcome').addEventListener('keydown',event=>{
 });
 const oldGenerate=generate;generate=function(){oldGenerate();$('results').querySelectorAll('article.result').forEach(card=>{const title=card.querySelector('h3')?.textContent||'Theme';const body=[...card.querySelectorAll(':scope > p')].map(p=>p.textContent).join('\n');action(card,[['Save concept',()=>saveItem('Theme Generator',title,body)]])})};
 const oldSong=createSongCard;createSongCard=function(song,theme,filters){let card=oldSong(song,theme,filters);field(card,'Era',song.era||'Unclassified');action(card,[['Save song',()=>saveItem('Music Finder',song.title+' — '+song.artist,'Genre: '+(Array.isArray(song.genres)?song.genres.join(', '):song.genres)+'\nTheme: '+theme)]]);return card};
-document.querySelector('footer').append(e('div','Creative Studio Edition • Listening discovery v0.23.0'));showPage('welcome');
+document.querySelector('footer').append(e('div','Creative Studio Edition • Listening discovery v0.23.1'));showPage('welcome');
 })();
 
